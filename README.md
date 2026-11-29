@@ -1,17 +1,14 @@
 <p align="center">
-  <img src="1795617145006.gif" alt="Banner do Projeto Pipeline de Pagamentos Real-Time" width="100%">
+  <img src="1795617145006.gif" alt="Pipeline de Pagamentos Real-Time — Streaming, Processamento e Dados em Movimento" title="Pipeline de Pagamentos Real-Time — Streaming, Processamento e Dados em Movimento" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Ativo-success?style=for-the-badge&logo=git" alt="Status">
-  <img src="https://img.shields.io/badge/Licença-MIT-purple?style=for-the-badge&logo=opensourceinitiative" alt="Licença">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python" alt="Python">
-  <img src="https://img.shields.io/badge/Apache_Kafka-Confluent-orange?style=for-the-badge&logo=apachekafka" alt="Kafka">
-  <img src="https://img.shields.io/badge/PostgreSQL-Neon-lightblue?style=for-the-badge&logo=postgresql" alt="PostgreSQL">
-  <img src="https://img.shields.io/github/actions/workflow/status/Rafael-TOZATO/pipeline-pagamentos/quality-gate.yml?branch=main&label=Security%20%2F%20Quality%20Gate&style=for-the-badge" alt="Security / Quality Gate">
-  <img src="https://img.shields.io/badge/Dependabot-enabled-brightgreen?style=for-the-badge&logo=dependabot" alt="Dependabot enabled">
-  <img src="https://img.shields.io/badge/Status-Online-success?style=for-the-badge&logo=git" alt="Status Online">
-  <img src="https://img.shields.io/badge/Maintained-yes-brightgreen?style=for-the-badge" alt="Maintained">
+  <img src="https://img.shields.io/badge/Status-Ativo-success?style=for-the-badge&logo=git" alt="Status: Ativo">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/Apache%20Kafka-Confluent-orange?style=for-the-badge&logo=apachekafka&logoColor=white" alt="Apache Kafka / Confluent">
+  <img src="https://img.shields.io/badge/PostgreSQL-Neon-lightblue?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL / Neon">
+  <img src="https://img.shields.io/github/actions/workflow/status/Rafael-TOZATO/pipeline-pagamentos/quality-gate.yml?branch=main&label=Quality%20Gate&style=for-the-badge" alt="Quality Gate">
+  <img src="https://img.shields.io/badge/Licen%C3%A7a-MIT-purple?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="Licença MIT">
 </p>
 
 # Desafio Final — Pipeline de Pagamentos (Portfólio / Troubleshooting Gabarito)
