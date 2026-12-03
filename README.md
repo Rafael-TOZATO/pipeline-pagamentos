@@ -36,7 +36,7 @@ As verificações locais executadas foram `bash -n`, ShellCheck e parsing JSON c
 
 💻 **PROJECTS & PORTFOLIOS**
 * **App Ecosystem / Dev Hub:**<br>https://tozato-ai-core.vercel.app
-* **H-Folio Professional:**<br>https://h-folio-l0.vercel.app
+* **Hub Profissional Rafael Tozato:**<br>https://rafael-tozato-hub.vercel.app
 
 🧩 **AGENSI.IO**
 * **Creator:**<br>https://www.agensi.io/creators/rafael-ornelas-tozato
