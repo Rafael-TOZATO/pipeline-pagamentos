@@ -25,7 +25,7 @@ Na revisão estática inicial, `setup.sh` usava IDs de service accounts fixos em
 
 As verificações locais executadas foram `bash -n`, ShellCheck e parsing JSON com `jq`; todas passaram após os ajustes. **Limitação:** a auditoria especializada de segurança não foi concluída nesta execução; portanto, não é possível afirmar que nenhum outro bug ou vulnerabilidade exista. O Quality Gate cobre verificações estáticas de sintaxe e lint, não testes de integração contra serviços cloud nem validação semântica/compatibilidade dos schemas e SQL.
 
-## Camada 1 — Fundação
+## Camada — Fundação
 
 * Environment `desafio-final` + cluster Basic `desafio-basic` (aws/us-east-1)
 * Identidades: `desafio-producer` (WRITE em `desafio-*`), `desafio-consumer` (READ em `desafio-*` + grupo `desafio-*`); conta pessoal restrita a setup/teardown.
