@@ -3,60 +3,88 @@
 Módulo de classificação supervisionada complementar ao pipeline de pagamentos em tempo real. A camada existente de PostgreSQL, CDC Debezium, tópicos Avro e Flink SQL permanece preservada. Este módulo acrescenta análise batch sobre o dataset público de cartões.
 
 ## Objetivo e desbalanceamento
-O alvo `Class` vale 1 para fraude e 0 para transação normal. A classe fraude é rara. Acurácia isolada é inadequada: comparar precisão, recall, F1 e Average Precision/PR-AUC, além de ROC-AUC e matriz de confusão.
+
+O alvo `Class` vale 1 para fraude e 0 para transação normal. A base contém 284.807 transações, das quais 492 são fraudes, correspondendo a aproximadamente 0,1727%. Acurácia isolada é inadequada: comparar precisão, recall, F1, Average Precision/PR-AUC, ROC-AUC e matriz de confusão.
 
 ## Executar no Google Colab
+
 1. Abra `notebooks/deteccao_anomalias_transacoes.ipynb` no Colab.
 2. Execute as células em ordem. O notebook lê diretamente a URL pública da base; o CSV não deve ser versionado.
-3. Salve as saídas de execução no notebook antes de publicar a entrega.
+3. As saídas de avaliação, tabelas, curvas e explicabilidade estão registradas no notebook.
 
 ## Estrutura
+
 - `notebooks/`: análise, comparação, limiar e explicabilidade.
 - `src/fraud_pipeline.py`: ingestão, preparação e construção dos modelos.
 - `tests/`: testes unitários.
 - `requirements.txt`: dependências.
 
 ## Etapas analíticas
+
 1. Exploração e proporção de fraudes.
 2. Transformação `log1p` de `Amount`.
 3. Divisão treino, validação e teste com estratificação.
 4. Regressão Logística, Random Forest e XGBoost com ponderação de classe.
 5. Comparação por precisão, recall, F1, ROC-AUC e Average Precision.
-6. Ajuste de limiar e busca de hiperparâmetros por recall.
+6. Ajuste de limiar e GridSearchCV orientado a recall.
 7. Importância das variáveis e explicabilidade SHAP.
 
 ## Prevenção de vazamento
-Transformadores ficam dentro dos pipelines e são ajustados somente no treino. Escolha de limiar e hiperparâmetros usa validação; o teste final fica separado para avaliação final.
+
+Imputação e padronização ficam dentro dos pipelines e são ajustadas no treino. A seleção do modelo e a análise de limiar usam validação; o teste final permanece separado até a avaliação final.
 
 ## Relação com o pipeline de pagamentos
-A camada de streaming identifica padrões operacionais e eventos em janelas temporais. Este módulo demonstra classificação supervisionada offline sobre atributos transacionais. São componentes complementares, não substitutos.
 
-## Limitações
-As variáveis `V1` a `V28` são componentes PCA anonimizados. SHAP explica contribuições do modelo nesses componentes, sem revelar diretamente atributos originais de cartão ou identidade.
+A camada de streaming identifica padrões operacionais e eventos em janelas temporais. Este módulo demonstra classificação supervisionada offline sobre atributos transacionais. São componentes complementares, não substitutos.
 
 ## Resultados medidos — holdout estratificado
 
-Execução realizada sobre o arquivo completo de referência, com divisão estratificada de 80% para treino e 20% para teste, estado aleatório 42 e limiar de decisão 0,30. O teste contém 56.962 transações, das quais 98 são fraudes. Os parâmetros dos modelos foram fixados no módulo para reproduzir esta configuração.
+Execução sobre o dataset integral, com divisão estratificada de 60% para treino, 20% para validação e 20% para teste, estado aleatório 42 e limiar 0,30. Os modelos foram comparados na validação. Os parâmetros foram dimensionados para execução reproduzível em ambiente de recursos limitados: Random Forest com 25 árvores e XGBoost com 100 estimadores.
+
+### Comparação na validação
 
 | Modelo | Precisão fraude | Recall fraude | F1 fraude | ROC-AUC | Average Precision |
 |---|---:|---:|---:|---:|---:|
-| Regressão Logística | 0,0262 | 0,9184 | 0,0510 | 0,9711 | 0,7113 |
-| Random Forest | 0,8632 | 0,8367 | 0,8497 | 0,9467 | 0,8537 |
-| XGBoost | 0,2377 | 0,8878 | 0,3750 | 0,9808 | 0,8326 |
+| Random Forest | 0,8736 | 0,7677 | 0,8172 | 0,9234 | 0,8055 |
+| Regressão Logística | 0,0301 | 0,9091 | 0,0583 | 0,9749 | 0,6773 |
+| XGBoost | 0,0951 | 0,8586 | 0,1712 | 0,9741 | 0,6757 |
 
-O Random Forest apresentou o melhor F1 e Average Precision entre os modelos testados nesse holdout. No limiar 0,30, a matriz de confusão do Random Forest foi: 56.851 verdadeiros negativos, 13 falsos positivos, 16 falsos negativos e 82 verdadeiros positivos.
+O Random Forest apresentou a maior Average Precision e o melhor F1 na validação, no limiar 0,30.
 
-### Sensibilidade ao limiar — Random Forest
+### Avaliação final — teste
+
+| Métrica | Resultado |
+|---|---:|
+| Precisão fraude | 0,8617 |
+| Recall fraude | 0,8265 |
+| F1 fraude | 0,8438 |
+| ROC-AUC | 0,9484 |
+| Average Precision | 0,8434 |
+
+Matriz de confusão do Random Forest no teste:
+
+| | Previsto normal | Previsto fraude |
+|---|---:|---:|
+| Real normal | 56.851 | 13 |
+| Real fraude | 17 | 81 |
+
+### Sensibilidade ao limiar — Random Forest na validação
 
 | Limiar | Precisão | Recall | F1 |
 |---:|---:|---:|---:|
-| 0,10 | 0,7016 | 0,8878 | 0,7838 |
-| 0,20 | 0,8252 | 0,8673 | 0,8458 |
-| 0,30 | 0,8632 | 0,8367 | 0,8497 |
-| 0,40 | 0,9294 | 0,8061 | 0,8634 |
-| 0,50 | 0,9494 | 0,7653 | 0,8475 |
-| 0,60 | 0,9615 | 0,7653 | 0,8523 |
+| 0,10 | 0,7596 | 0,7980 | 0,7783 |
+| 0,20 | 0,8478 | 0,7879 | 0,8168 |
+| 0,30 | 0,8736 | 0,7677 | 0,8172 |
+| 0,40 | 0,9125 | 0,7374 | 0,8156 |
+| 0,50 | 0,9481 | 0,7374 | 0,8295 |
+| 0,60 | 0,9452 | 0,6970 | 0,8023 |
 
-O limiar 0,30 é mantido para comparação com a proposta do desafio. A escolha operacional depende do custo relativo de falsos positivos e falsos negativos. Os valores acima são resultados desta divisão e configuração, não uma garantia de desempenho em outras amostras.
+### Busca de hiperparâmetros
 
-O notebook contém a busca de hiperparâmetros por recall e a análise SHAP para o Random Forest. As saídas gráficas e a execução reprodutível devem ser salvas após executar todas as células no Colab.
+O GridSearchCV foi executado com scoring por recall, em amostra estratificada de 3.000 observações do treino, validação cruzada de 2 folds e duas configurações de C. Melhor parâmetro: `C=0.1`; recall médio na validação cruzada: 0,5000. O escopo reduzido está explícito no notebook e não deve ser interpretado como busca exaustiva sobre todo o conjunto de treino.
+
+## Explicabilidade e limitações
+
+A importância das variáveis e os valores SHAP foram calculados para o Random Forest usando uma amostra de 100 registros do conjunto de teste. As variáveis `V1` a `V28` são componentes PCA anonimizados; SHAP explica contribuições do modelo nesses componentes, sem revelar diretamente atributos originais de cartão ou identidade.
+
+Os resultados pertencem a esta divisão e configuração. A escolha operacional do limiar depende do custo relativo de falsos positivos e falsos negativos. Antes de uso operacional, recomenda-se validação temporal, monitoramento de deriva e calibração de probabilidades.
