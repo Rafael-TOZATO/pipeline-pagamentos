@@ -1,53 +1,124 @@
 <p align="center">
-  <img src="1795617145006.gif" alt="Pipeline de Pagamentos Real-Time — Streaming, Processamento e Dados em Movimento" title="Pipeline de Pagamentos Real-Time — Streaming, Processamento e Dados em Movimento" width="100%">
+  <img src="1795617145006.gif" alt="Pipeline de Pagamentos em tempo real — arquitetura de streaming, dados e inteligência artificial" title="Pipeline de Pagamentos Real-Time" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Ativo-success?style=for-the-badge&logo=git" alt="Status: Ativo">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/Apache%20Kafka-Confluent-orange?style=for-the-badge&logo=apachekafka&logoColor=white" alt="Apache Kafka / Confluent">
-  <img src="https://img.shields.io/badge/PostgreSQL-Neon-lightblue?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL / Neon">
-  <img src="https://img.shields.io/github/actions/workflow/status/Rafael-TOZATO/pipeline-pagamentos/quality-gate.yml?branch=main&label=Quality%20Gate&style=for-the-badge" alt="Quality Gate">
-  <img src="https://img.shields.io/badge/Licen%C3%A7a-MIT-purple?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="Licença MIT">
+  <strong>PIPELINE DE PAGAMENTOS · REAL-TIME DATA · FRAUD ANALYTICS</strong><br>
+  Arquitetura de dados orientada a eventos, governança técnica e aprendizado de máquina.
 </p>
 
-# Desafio Final — Pipeline de Pagamentos (Portfólio / Troubleshooting Gabarito)
+<p align="center">
+  <img src="https://img.shields.io/badge/STATUS-ATIVO-16A34A?style=for-the-badge&logo=github" alt="Status ativo">
+  <img src="https://img.shields.io/badge/PYTHON-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/APACHE_KAFKA-STREAMING-231F20?style=for-the-badge&logo=apachekafka&logoColor=white" alt="Apache Kafka">
+  <img src="https://img.shields.io/badge/POSTGRESQL-NEON-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/FLINK_SQL-PROCESSAMENTO-E6526F?style=for-the-badge&logo=apacheflink&logoColor=white" alt="Flink SQL">
+  <img src="https://img.shields.io/github/actions/workflow/status/Rafael-TOZATO/pipeline-pagamentos/quality-gate.yml?branch=main&label=QUALITY%20GATE&style=for-the-badge" alt="Quality Gate">
+</p>
 
-Isto é um esqueleto de entrega estruturada para portfólio e validação técnica. As seções contam com evidências consolidadas via *troubleshooting* documental para contornar restrições de faturamento em nuvem, mantendo o rigor arquitetural esperado.
-
-Pipeline: Neon (Postgres) → CDC Debezium → tópicos Avro → Flink SQL (enriquecimento + fraude) → consumo. Reproduzível via `./setup.sh` (pré-requisito: `.env` preenchido a partir do `.env.example`).
-
-## Qualidade e Governança
-
-O workflow **Quality Gate** roda em *push* e *pull request* para `main` (e manualmente), verifica segredos expostos com Gitleaks, valida a sintaxe dos scripts Bash, aplica ShellCheck e valida a sintaxe JSON dos conectores, evidências e schemas Avro. O aviso ShellCheck SC1091 é excluído porque `.env` é um arquivo local, criado pelo usuário e não versionado. O Dependabot está habilitado para propor atualizações semanais das GitHub Actions; não há manifesto de dependências de aplicação neste repositório.
-
-Na revisão estática inicial, `setup.sh` usava IDs de service accounts fixos em vez dos IDs retornados pela criação; agora os ACLs usam os IDs criados. As variáveis de `.env` também são exportadas para os comandos filhos, e `.env` foi incluído no `.gitignore` para reduzir o risco de versionar credenciais.
-
-As verificações locais executadas foram `bash -n`, ShellCheck e parsing JSON com `jq`; todas passaram após os ajustes. **Limitação:** a auditoria especializada de segurança não foi concluída nesta execução; portanto, não é possível afirmar que nenhum outro bug ou vulnerabilidade exista. O Quality Gate cobre verificações estáticas de sintaxe e lint, não testes de integração contra serviços cloud nem validação semântica/compatibilidade dos schemas e SQL.
-
-## Módulo complementar — Machine Learning para fraude
-
-A estrutura original de streaming CDC/Debezium/Flink foi preservada. O módulo `ml-fraud-detection/` adiciona classificação supervisionada batch sobre a base pública de transações de cartão, com Regressão Logística, Random Forest, XGBoost, avaliação orientada à classe fraude, ajuste de limiar e explicabilidade SHAP. Consulte [`ml-fraud-detection/README.md`](ml-fraud-detection/README.md) e o [notebook de detecção de anomalias](ml-fraud-detection/notebooks/deteccao_anomalias_transacoes.ipynb).
-
-O workflow `ML Fraud Quality Gate` executa os testes unitários do módulo. O CSV de referência não é versionado.
-
-## Camada — Fundação
-
-* Environment `desafio-final` + cluster Basic `desafio-basic` (aws/us-east-1)
-* Identidades: `desafio-producer` (WRITE em `desafio-*`), `desafio-consumer` (READ em `desafio-*` + grupo `desafio-*`); conta pessoal restrita a setup/teardown.
+<p align="center">
+  <a href="#visao-geral"><img src="https://img.shields.io/badge/01_Vis%C3%A3o_Geral-0F172A?style=for-the-badge" alt="Visão geral"></a>
+  <a href="#arquitetura"><img src="https://img.shields.io/badge/02_Arquitetura-0F172A?style=for-the-badge" alt="Arquitetura"></a>
+  <a href="#machine-learning"><img src="https://img.shields.io/badge/03_Machine_Learning-0F172A?style=for-the-badge" alt="Machine Learning"></a>
+  <a href="#qualidade-e-governanca"><img src="https://img.shields.io/badge/04_Qualidade-0F172A?style=for-the-badge" alt="Qualidade"></a>
+</p>
 
 ---
 
+## Visão geral
+
+Projeto de portfólio que demonstra uma arquitetura de processamento de pagamentos orientada a eventos, integrando captura de alterações, mensageria, processamento de streams e uma camada complementar de análise de fraude com Machine Learning.
+
+O fluxo principal conecta **Neon / PostgreSQL → CDC Debezium → tópicos Avro → Apache Flink SQL → consumo analítico**. A estrutura original de streaming foi preservada; a camada de ML opera separadamente em processamento batch.
+
+## Arquitetura
+
 <p align="center">
-  <a href="https://rafael-tozato-hub.vercel.app/"><img src="https://img.shields.io/badge/Hub_Profissional-Acessar-BFDBFE?style=flat-square&logo=vercel&logoColor=1E3A8A&labelColor=EFF6FF" alt="Hub Profissional"></a>
-  <a href="https://tozato-ai-core.vercel.app/"><img src="https://img.shields.io/badge/Tozato_AI_Core-Acessar-BFDBFE?style=flat-square&logo=vercel&logoColor=1E3A8A&labelColor=EFF6FF" alt="Tozato AI Core"></a>
-  <a href="Curr%C3%ADculo_Executivo_Rafael_Ornelas_Tozato.pdf"><img src="https://img.shields.io/badge/Curr%C3%ADculo_Executivo-PDF-BBF7D0?style=flat-square&logo=adobeacrobatreader&logoColor=14532D&labelColor=F0FDF4" alt="Currículo Executivo"></a>
-  <a href="https://www.linkedin.com/in/rafaeltozato81"><img src="https://img.shields.io/badge/LinkedIn-Perfil-BAE6FD?style=flat-square&logo=linkedin&logoColor=0C4A6E&labelColor=F0F9FF" alt="LinkedIn"></a>
-  <a href="https://github.com/Rafael-TOZATO"><img src="https://img.shields.io/badge/GitHub-Reposit%C3%B3rios-CBD5E1?style=flat-square&logo=github&logoColor=0F172A&labelColor=F8FAFC" alt="GitHub"></a>
-  <br>
-  <a href="https://www.agensi.io/creators/rafael-ornelas-tozato"><img src="https://img.shields.io/badge/Agensi.io-Creator-BFDBFE?style=flat-square&logoColor=1E3A8A&labelColor=EFF6FF" alt="Agensi.io"></a>
-  <a href="https://medium.com/@ornelas.tozato"><img src="https://img.shields.io/badge/Medium-Artigos-E9D5FF?style=flat-square&logo=medium&logoColor=581C87&labelColor=FAF5FF" alt="Medium"></a>
-  <a href="https://dev.to/rafaeltozato"><img src="https://img.shields.io/badge/DEV-Community-E2E8F0?style=flat-square&logo=devdotto&logoColor=1E293B&labelColor=F8FAFC" alt="DEV Community"></a>
-  <a href="https://learn.microsoft.com/pt-br/users/rafaelornelastozato-2209"><img src="https://img.shields.io/badge/Microsoft_Learn-Transcript-E0F2FE?style=flat-square&logo=microsoft&logoColor=0369A1&labelColor=F0F9FF" alt="Microsoft Learn"></a>
-  <a href="mailto:ornelas.tozato@gmail.com"><img src="https://img.shields.io/badge/E--mail-Contato-FECDD3?style=flat-square&logo=gmail&logoColor=881337&labelColor=FFF1F2" alt="E-mail"></a>
+  <img src="https://img.shields.io/badge/INGEST%C3%83O-PostgreSQL%20%2F%20Neon-4169E1?style=flat-square" alt="Ingestão">
+  <img src="https://img.shields.io/badge/CAPTURA-CDC%20%2F%20Debezium-6DB33F?style=flat-square" alt="CDC">
+  <img src="https://img.shields.io/badge/MENSGERIA-Kafka%20%2B%20Avro-231F20?style=flat-square" alt="Mensageria">
+  <img src="https://img.shields.io/badge/PROCESSAMENTO-Flink%20SQL-E6526F?style=flat-square" alt="Processamento">
+  <img src="https://img.shields.io/badge/AN%C3%81LISE-Python%20%2B%20ML-3776AB?style=flat-square" alt="Análise">
+</p>
+
+- **PostgreSQL / Neon:** persistência dos registros transacionais.
+- **Debezium:** captura de alterações por Change Data Capture.
+- **Kafka / Avro:** distribuição e serialização dos eventos.
+- **Flink SQL:** enriquecimento e processamento de eventos em fluxo.
+- **Python / Machine Learning:** classificação supervisionada offline para análise de fraude.
+
+A execução da infraestrutura utiliza `./setup.sh`, com as variáveis locais configuradas a partir de `.env.example`. Credenciais e arquivos `.env` não devem ser versionados.
+
+## Machine Learning
+
+O módulo complementar `ml-fraud-detection/` implementa classificação supervisionada sobre uma base pública de transações de cartão. A análise compara Regressão Logística, Random Forest e XGBoost, com atenção ao desbalanceamento da classe fraude.
+
+**Componentes do estudo:**
+- Transformação logarítmica de `Amount` e preparação dos dados.
+- Divisão estratificada entre treino, validação e teste.
+- Precisão, recall, F1, ROC-AUC, Average Precision e matriz de confusão.
+- Avaliação de limiar de decisão e busca de hiperparâmetros orientada a recall.
+- Importância de variáveis e explicabilidade com SHAP.
+
+<p align="center">
+  <a href="ml-fraud-detection/notebooks/deteccao_anomalias_transacoes.ipynb"><img src="https://img.shields.io/badge/ABRIR_NOTEBOOK-Jupyter%20%2F%20Colab-F37626?style=for-the-badge&logo=jupyter&logoColor=white" alt="Abrir notebook"></a>
+  <a href="ml-fraud-detection/README.md"><img src="https://img.shields.io/badge/RESULTADOS-E%20METODOLOGIA-2563EB?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Resultados e metodologia"></a>
+</p>
+
+O CSV de referência é obtido diretamente da URL pública durante a execução e não é armazenado no repositório. As métricas documentadas no módulo correspondem ao holdout e à configuração descritos no respectivo README. As saídas gráficas, a busca de hiperparâmetros e a execução integral do notebook devem ser salvas após a execução no Colab.
+
+## Qualidade e governança
+
+O repositório possui workflows de automação para verificações estáticas e testes do módulo de Machine Learning.
+
+- **Quality Gate:** Gitleaks, sintaxe Bash, ShellCheck e validação de arquivos JSON.
+- **ML Fraud Quality Gate:** execução dos testes unitários do módulo.
+- **Dependabot:** propostas semanais de atualização das GitHub Actions.
+- **Proteção de credenciais:** `.env` é local e está incluído no `.gitignore`.
+
+As verificações estáticas e os testes automatizados não substituem testes de integração com serviços cloud nem uma auditoria especializada de segurança. A compatibilidade semântica de schemas e consultas deve ser validada no ambiente de execução.
+
+## Execução
+
+1. Clone o repositório.
+2. Configure o arquivo `.env` com base em `.env.example`.
+3. Execute `./setup.sh` no ambiente compatível.
+4. Para a análise de fraude, abra o notebook no Google Colab e execute as células em sequência.
+
+## Tecnologias e ferramentas
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Apache_Kafka-231F20?style=flat-square&logo=apachekafka&logoColor=white" alt="Apache Kafka">
+  <img src="https://img.shields.io/badge/Debezium-000000?style=flat-square&logo=debezium&logoColor=white" alt="Debezium">
+  <img src="https://img.shields.io/badge/Apache_Flink-E6526F?style=flat-square&logo=apacheflink&logoColor=white" alt="Apache Flink">
+  <img src="https://img.shields.io/badge/Avro-BD1E2D?style=flat-square&logo=apache&logoColor=white" alt="Avro">
+  <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn">
+  <img src="https://img.shields.io/badge/XGBoost-EC6B23?style=flat-square&logo=xgboost&logoColor=white" alt="XGBoost">
+  <img src="https://img.shields.io/badge/SHAP-7C3AED?style=flat-square" alt="SHAP">
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions">
+</p>
+
+---
+
+## Links profissionais
+
+<p align="center">
+  <a href="https://rafael-tozato-hub.vercel.app/"><img src="https://img.shields.io/badge/PORTF%C3%93LIO_PROFISSIONAL-Acessar_Hub-0F172A?style=for-the-badge&logo=vercel&logoColor=white" alt="Portfólio profissional"></a>
+  <a href="https://tozato-ai-core.vercel.app/"><img src="https://img.shields.io/badge/TOZATO_AI_CORE-Acessar-312E81?style=for-the-badge&logo=openai&logoColor=white" alt="Tozato AI Core"></a>
+  <a href="https://www.linkedin.com/in/rafaeltozato81"><img src="https://img.shields.io/badge/LINKEDIN-Conectar-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
+  <a href="https://github.com/Rafael-TOZATO"><img src="https://img.shields.io/badge/GITHUB-Reposit%C3%B3rios-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
+</p>
+<p align="center">
+  <a href="Curr%C3%ADculo_Executivo_Rafael_Ornelas_Tozato.pdf"><img src="https://img.shields.io/badge/CURR%C3%8DCULO-Visualizar_PDF-166534?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Currículo executivo"></a>
+  <a href="https://www.agensi.io/creators/rafael-ornelas-tozato"><img src="https://img.shields.io/badge/AGENSI.IO-Perfil-334155?style=for-the-badge" alt="Agensi.io"></a>
+  <a href="https://medium.com/@ornelas.tozato"><img src="https://img.shields.io/badge/MEDIUM-Artigos-000000?style=for-the-badge&logo=medium&logoColor=white" alt="Medium"></a>
+  <a href="https://dev.to/rafaeltozato"><img src="https://img.shields.io/badge/DEV.TO-Community-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white" alt="DEV.to"></a>
+  <a href="https://learn.microsoft.com/pt-br/users/rafaelornelastozato-2209"><img src="https://img.shields.io/badge/MICROSOFT_LEARN-Transcript-5E5E5E?style=for-the-badge&logo=microsoft&logoColor=white" alt="Microsoft Learn"></a>
+  <a href="mailto:ornelas.tozato@gmail.com"><img src="https://img.shields.io/badge/CONTATO-E--mail-B91C1C?style=for-the-badge&logo=gmail&logoColor=white" alt="E-mail"></a>
+</p>
+
+<p align="center">
+  <sub>Projeto técnico de portfólio — Rafael Ornelas Tozato</sub>
 </p>
