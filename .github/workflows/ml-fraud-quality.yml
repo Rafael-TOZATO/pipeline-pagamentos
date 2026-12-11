@@ -1,0 +1,33 @@
+name: ML Fraud Quality Gate
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "ml-fraud-detection/**"
+      - ".github/workflows/ml-fraud-quality.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "ml-fraud-detection/**"
+      - ".github/workflows/ml-fraud-quality.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml-fraud-detection
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ml-fraud-detection/requirements.txt
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
