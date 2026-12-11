@@ -25,7 +25,13 @@ Na revisão estática inicial, `setup.sh` usava IDs de service accounts fixos em
 
 As verificações locais executadas foram `bash -n`, ShellCheck e parsing JSON com `jq`; todas passaram após os ajustes. **Limitação:** a auditoria especializada de segurança não foi concluída nesta execução; portanto, não é possível afirmar que nenhum outro bug ou vulnerabilidade exista. O Quality Gate cobre verificações estáticas de sintaxe e lint, não testes de integração contra serviços cloud nem validação semântica/compatibilidade dos schemas e SQL.
 
-## Módulo complementar — Machine Learning para fraude\n\nA estrutura original de streaming CDC/Debezium/Flink foi preservada. O módulo `ml-fraud-detection/` adiciona classificação supervisionada batch sobre a base pública de transações de cartão, com Regressão Logística, Random Forest, XGBoost, avaliação orientada à classe fraude, ajuste de limiar e explicabilidade SHAP. Consulte [`ml-fraud-detection/README.md`](ml-fraud-detection/README.md) e o [notebook de detecção de anomalias](ml-fraud-detection/notebooks/deteccao_anomalias_transacoes.ipynb).\n\nO workflow `ML Fraud Quality Gate` executa os testes unitários do módulo. O CSV de referência não é versionado.\n\n## Camada — Fundação
+## Módulo complementar — Machine Learning para fraude
+
+A estrutura original de streaming CDC/Debezium/Flink foi preservada. O módulo `ml-fraud-detection/` adiciona classificação supervisionada batch sobre a base pública de transações de cartão, com Regressão Logística, Random Forest, XGBoost, avaliação orientada à classe fraude, ajuste de limiar e explicabilidade SHAP. Consulte [`ml-fraud-detection/README.md`](ml-fraud-detection/README.md) e o [notebook de detecção de anomalias](ml-fraud-detection/notebooks/deteccao_anomalias_transacoes.ipynb).
+
+O workflow `ML Fraud Quality Gate` executa os testes unitários do módulo. O CSV de referência não é versionado.
+
+## Camada — Fundação
 
 * Environment `desafio-final` + cluster Basic `desafio-basic` (aws/us-east-1)
 * Identidades: `desafio-producer` (WRITE em `desafio-*`), `desafio-consumer` (READ em `desafio-*` + grupo `desafio-*`); conta pessoal restrita a setup/teardown.
