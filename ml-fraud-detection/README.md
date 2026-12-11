@@ -10,7 +10,7 @@ O alvo `Class` vale 1 para fraude e 0 para transação normal. A base contém 28
 
 1. Abra `notebooks/deteccao_anomalias_transacoes.ipynb` no Colab.
 2. Execute as células em ordem. O notebook lê diretamente a URL pública da base; o CSV não deve ser versionado.
-3. As saídas de avaliação, tabelas, curvas e explicabilidade estão registradas no notebook.
+3. As métricas e tabelas de avaliação estão registradas no notebook. As células de visualização reproduzem as curvas ROC, Precisão-Recall, importância das variáveis e explicabilidade SHAP ao executar o notebook.
 
 ## Estrutura
 
