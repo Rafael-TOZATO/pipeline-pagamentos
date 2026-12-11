@@ -41,16 +41,16 @@ def build_models(y_train, random_state=42):
     ])
     forest = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
-        ("model", RandomForestClassifier(n_estimators=150,
+        ("model", RandomForestClassifier(n_estimators=25,
             class_weight="balanced_subsample", min_samples_leaf=2,
-            n_jobs=-1, random_state=random_state))
+            n_jobs=1, random_state=random_state))
     ])
     xgb = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
-        ("model", XGBClassifier(n_estimators=220, max_depth=4,
+        ("model", XGBClassifier(n_estimators=100, max_depth=4,
             learning_rate=0.05, subsample=0.9, colsample_bytree=0.9,
             reg_lambda=2.0, scale_pos_weight=negatives / positives,
-            eval_metric="logloss", n_jobs=-1, random_state=random_state, tree_method='hist'))
+            eval_metric="logloss", n_jobs=1, random_state=random_state, tree_method='hist'))
     ])
     return {"Regressão Logística": logistic, "Random Forest": forest, "XGBoost": xgb}
 
