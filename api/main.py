@@ -60,8 +60,6 @@ def load_model():
     global _model
     if MODEL_PATH.is_file():
         _model = joblib.load(MODEL_PATH)
-    else:
-        _model = None
 
 
 @app.on_event("startup")
