@@ -1,4 +1,5 @@
 """HTTP inference service for the payment fraud detection project."""
+# Production verification trigger: deployment health and unauthenticated access are checked by CI.
 from __future__ import annotations
 
 import hmac
