@@ -9,6 +9,7 @@ on:
       - "scripts/**"
       - "requirements-api.txt"
       - "Dockerfile"
+      - "pytest.ini"
       - ".github/workflows/api-quality.yml"
   push:
     branches: [main]
