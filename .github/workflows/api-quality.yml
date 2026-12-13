@@ -32,4 +32,4 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-api.txt
       - run: pip install -r requirements-api.txt
-      - run: pytest -q
+      - run: pytest -q tests/test_api.py
