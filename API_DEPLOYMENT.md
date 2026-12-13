@@ -10,6 +10,16 @@ Este serviço expõe inferência síncrona do modelo Random Forest treinado com 
 - `POST /transactions/batch-score`: lote de até 100 transações.
 - `GET /docs`: OpenAPI/Swagger.
 
+## Exemplo de requisição
+Use o payload sintético em `examples/rapidapi-score-request.json` como modelo estrutural. Os valores V1–V28 do exemplo são apenas ilustrativos e não representam uma transação real nem uma transformação validada.
+
+```bash
+curl -X POST https://SEU-HOST/transactions/score \\
+  -H 'Content-Type: application/json' \\
+  -H 'X-RapidAPI-Proxy-Secret: $RAPIDAPI_PROXY_SECRET' \\
+  --data-binary @examples/rapidapi-score-request.json
+```
+
 ## Treinamento
 O Dockerfile instala dependências e treina o artefato durante a construção da imagem. Para treino local:
 ```bash
