@@ -1,0 +1,61 @@
+name: Production API Security Smoke Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - "app.py"
+      - ".github/workflows/production-api-smoke.yml"
+
+jobs:
+  production-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wait for production deployment and verify health
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE_URL="https://payment-fraud-detection-api.vercel.app"
+          HEALTH_OK=0
+          for attempt in $(seq 1 18); do
+            CODE=$(curl -sS -o /tmp/health.json -w "%{http_code}" "$BASE_URL/health" || true)
+            if [ "$CODE" = "200" ] && python -c 'import json; d=json.load(open("/tmp/health.json")); assert d.get("status") == "ok" and d.get("model_loaded") is True' 2>/dev/null; then
+              HEALTH_OK=1
+              break
+            fi
+            sleep 20
+          done
+          if [ "$HEALTH_OK" -ne 1 ]; then
+            echo "Production health check did not return status=ok and model_loaded=true."
+            cat /tmp/health.json || true
+            exit 1
+          fi
+          echo "Production health check passed."
+      - name: Verify unauthenticated scoring is rejected
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE_URL="https://payment-fraud-detection-api.vercel.app"
+          PAYLOAD=$(python - <<'PY'
+          import json
+          print(json.dumps({
+              "transaction_id": "unauthenticated-security-probe",
+              "time": 1000,
+              "amount": 25.0,
+              "features": {f"V{i}": 0.0 for i in range(1, 29)}
+          }))
+          PY
+          )
+          CODE=$(curl -sS -o /tmp/unauth-response.json -w "%{http_code}" \
+            -X POST "$BASE_URL/transactions/score" \
+            -H "Content-Type: application/json" \
+            --data "$PAYLOAD")
+          if [ "$CODE" != "401" ]; then
+            echo "Expected HTTP 401 without X-API-Key; received HTTP $CODE."
+            cat /tmp/unauth-response.json || true
+            exit 1
+          fi
+          echo "Unauthenticated scoring correctly rejected with HTTP 401."
