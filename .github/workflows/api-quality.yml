@@ -42,4 +42,5 @@ jobs:
       - name: Exercise real model through HTTP endpoint
         env:
           MODEL_PATH: artifacts/fraud_model.joblib
+          API_KEY: ci-only-ephemeral-test-key
         run: python tests/smoke_inference.py

@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 MODEL_PATH = Path(os.getenv("MODEL_PATH", "artifacts/fraud_model.joblib"))
 FEATURE_COLUMNS = ["Time", *[f"V{i}" for i in range(1, 29)], "Amount_log"]
 
@@ -67,16 +67,21 @@ def startup():
     load_model()
 
 
-def require_gateway_secret(
-    request: Request,
-    rapidapi_proxy_secret: str | None = Header(default=None, alias="X-RapidAPI-Proxy-Secret"),
+def require_api_key(
+    api_key: str | None = Header(default=None, alias="X-API-Key"),
 ):
-    expected = os.getenv("RAPIDAPI_PROXY_SECRET")
-    if expected:
-        if not rapidapi_proxy_secret or not hmac.compare_digest(rapidapi_proxy_secret, expected):
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Gateway authentication failed.")
-    elif os.getenv("REQUIRE_RAPIDAPI_SECRET", "false").lower() == "true":
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Gateway secret is not configured.")
+    expected = os.getenv("API_KEY")
+    if not expected:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="API authentication is not configured.",
+        )
+    if not api_key or not hmac.compare_digest(api_key, expected):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or missing API key.",
+            headers={"WWW-Authenticate": "ApiKey"},
+        )
 
 
 def get_model():
@@ -124,12 +129,12 @@ def health():
     return {"status": "ok", "model_loaded": _model is not None, "version": APP_VERSION}
 
 
-@app.post("/transactions/score", tags=["Fraud scoring"], dependencies=[Depends(require_gateway_secret)])
+@app.post("/transactions/score", tags=["Fraud scoring"], dependencies=[Depends(require_api_key)])
 def score_transaction(payload: TransactionInput, model=Depends(get_model)):
     return score(payload, model)
 
 
-@app.post("/transactions/batch-score", tags=["Fraud scoring"], dependencies=[Depends(require_gateway_secret)])
+@app.post("/transactions/batch-score", tags=["Fraud scoring"], dependencies=[Depends(require_api_key)])
 def score_batch(payload: BatchInput, model=Depends(get_model)):
     return {"count": len(payload.transactions), "results": [score(item, model) for item in payload.transactions]}
 
