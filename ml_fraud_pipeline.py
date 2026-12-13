@@ -29,7 +29,7 @@ def build_training_pipeline(y_train: pd.Series) -> Pipeline:
     return Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("model", RandomForestClassifier(
-            n_estimators=150,
+            n_estimators=25,
             class_weight="balanced_subsample",
             min_samples_leaf=2,
             n_jobs=-1,
