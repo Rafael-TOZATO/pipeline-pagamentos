@@ -102,6 +102,10 @@ As verificações estáticas e os testes automatizados não substituem testes de
 
 ---
 
+## API de inferência antifraude
+
+O repositório inclui uma camada REST para pontuação síncrona de risco transacional. Consulte [README_API.md](README_API.md) e [API_DEPLOYMENT.md](API_DEPLOYMENT.md) para endpoints, treinamento do artefato, execução em container e integração com RapidAPI. O serviço exige componentes anonimizados V1–V28 compatíveis com o dataset de referência; não deve ser usado para decisões financeiras reais sem validação específica.
+
 ## Links profissionais
 
 <p align="center">
