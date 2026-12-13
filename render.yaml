@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: payment-fraud-detection-api
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: REQUIRE_RAPIDAPI_SECRET
+        value: "true"
+      - key: FRAUD_THRESHOLD
+        value: "0.30"
+      - key: MODEL_PATH
+        value: artifacts/fraud_model.joblib
