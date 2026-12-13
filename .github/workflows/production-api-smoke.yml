@@ -1,3 +1,4 @@
+# Production endpoint smoke test, version 1
 name: Production API Security Smoke Test
 
 on:
