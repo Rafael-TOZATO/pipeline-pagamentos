@@ -12,16 +12,18 @@ on:
       - "Dockerfile"
       - ".github/workflows/api-quality.yml"
       - "pytest.ini"
-      - ".github/workflows/api-quality.yml"
   push:
     branches: [main]
     paths:
       - "api/**"
       - "tests/test_api.py"
+      - "tests/smoke_inference.py"
       - "ml_fraud_pipeline.py"
       - "scripts/**"
       - "requirements-api.txt"
       - "Dockerfile"
+      - ".github/workflows/api-quality.yml"
+      - "pytest.ini"
 
 jobs:
   test:
