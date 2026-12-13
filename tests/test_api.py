@@ -1,8 +1,15 @@
 import numpy as np
-import pandas as pd
+import pytest
 from fastapi.testclient import TestClient
 
 import api.main as service
+
+TEST_API_KEY = "test-only-api-key"
+
+
+@pytest.fixture(autouse=True)
+def configured_api_key(monkeypatch):
+    monkeypatch.setenv("API_KEY", TEST_API_KEY)
 
 
 class FakeModel:
@@ -20,6 +27,10 @@ def sample_payload():
     }
 
 
+def auth_headers():
+    return {"X-API-Key": TEST_API_KEY}
+
+
 def test_transform_amount_and_features():
     frame = service.to_frame(service.TransactionInput(**sample_payload()))
     assert frame.shape == (1, 30)
@@ -28,33 +39,76 @@ def test_transform_amount_and_features():
 
 def test_score_response(monkeypatch):
     monkeypatch.setattr(service, "_model", FakeModel())
-    client = TestClient(service.app)
-    response = client.post("/transactions/score", json=sample_payload())
+    response = TestClient(service.app).post(
+        "/transactions/score", json=sample_payload(), headers=auth_headers()
+    )
     assert response.status_code == 200
     body = response.json()
     assert body["decision"] == "approve"
     assert body["risk_score"] == 0.2
 
 
+def test_scoring_rejects_missing_api_key(monkeypatch):
+    monkeypatch.setattr(service, "_model", FakeModel())
+    response = TestClient(service.app).post("/transactions/score", json=sample_payload())
+    assert response.status_code == 401
+
+
+def test_scoring_rejects_invalid_api_key(monkeypatch):
+    monkeypatch.setattr(service, "_model", FakeModel())
+    response = TestClient(service.app).post(
+        "/transactions/score",
+        json=sample_payload(),
+        headers={"X-API-Key": "wrong-key"},
+    )
+    assert response.status_code == 401
+
+
+def test_scoring_fails_closed_without_configured_key(monkeypatch):
+    monkeypatch.delenv("API_KEY")
+    response = TestClient(service.app).post(
+        "/transactions/score", json=sample_payload(), headers=auth_headers()
+    )
+    assert response.status_code == 503
+
+
 def test_invalid_feature_set(monkeypatch):
     monkeypatch.setattr(service, "_model", FakeModel())
     payload = sample_payload()
     payload["features"].pop("V28")
-    client = TestClient(service.app)
-    response = client.post("/transactions/score", json=payload)
+    response = TestClient(service.app).post(
+        "/transactions/score", json=payload, headers=auth_headers()
+    )
     assert response.status_code == 422
 
 
 def test_batch_scoring(monkeypatch):
     monkeypatch.setattr(service, "_model", FakeModel())
-    client = TestClient(service.app)
-    response = client.post("/transactions/batch-score", json={"transactions": [sample_payload()]})
+    response = TestClient(service.app).post(
+        "/transactions/batch-score",
+        json={"transactions": [sample_payload()]},
+        headers=auth_headers(),
+    )
     assert response.status_code == 200
     assert response.json()["count"] == 1
 
 
+def test_batch_scoring_requires_api_key(monkeypatch):
+    monkeypatch.setattr(service, "_model", FakeModel())
+    response = TestClient(service.app).post(
+        "/transactions/batch-score", json={"transactions": [sample_payload()]}
+    )
+    assert response.status_code == 401
+
+
+def test_health_is_public(monkeypatch):
+    response = TestClient(service.app).get("/health")
+    assert response.status_code == 200
+
+
 def test_model_unavailable(monkeypatch):
     monkeypatch.setattr(service, "_model", None)
-    client = TestClient(service.app)
-    response = client.post("/transactions/score", json=sample_payload())
+    response = TestClient(service.app).post(
+        "/transactions/score", json=sample_payload(), headers=auth_headers()
+    )
     assert response.status_code == 503
