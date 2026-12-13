@@ -6,19 +6,31 @@ Este serviço expõe inferência síncrona do modelo Random Forest treinado com 
 ## Endpoints
 - `GET /`: metadados e links.
 - `GET /health`: saúde do processo e disponibilidade do modelo.
-- `POST /transactions/score`: pontuação individual.
-- `POST /transactions/batch-score`: lote de até 100 transações.
+- `POST /transactions/score`: pontuação individual, exige `X-API-Key`.
+- `POST /transactions/batch-score`: lote de até 100 transações, exige `X-API-Key`.
 - `GET /docs`: OpenAPI/Swagger.
+
+## Autenticação direta
+A API utiliza uma chave privada própria, sem dependência da RapidAPI.
+
+1. Gere uma chave aleatória forte, com pelo menos 32 bytes de entropia.
+2. Cadastre-a na Vercel como variável de ambiente sensível chamada `API_KEY`, nos ambientes Production e Preview.
+3. Envie a chave pelo cabeçalho HTTP `X-API-Key` em todas as chamadas de pontuação.
+4. Nunca inclua a chave em código-fonte, repositório, exemplos públicos, parâmetros de URL ou logs.
+5. Em caso de exposição, gere uma nova chave e atualize a variável. A rotação invalida a chave anterior após o novo deployment.
+
+Exemplo:
+```bash
+curl -X POST https://SEU-HOST/transactions/score \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $API_KEY" \
+  --data-binary @examples/rapidapi-score-request.json
+```
+
+Chamadas sem chave ou com chave inválida recebem HTTP 401. Se `API_KEY` não estiver configurada no servidor, os endpoints de pontuação falham de forma fechada com HTTP 503. Os endpoints `/` e `/health` permanecem públicos e não retornam segredos.
 
 ## Exemplo de requisição
 Use o payload sintético em `examples/rapidapi-score-request.json` como modelo estrutural. Os valores V1–V28 do exemplo são apenas ilustrativos e não representam uma transação real nem uma transformação validada.
-
-```bash
-curl -X POST https://SEU-HOST/transactions/score \\
-  -H 'Content-Type: application/json' \\
-  -H 'X-RapidAPI-Proxy-Secret: $RAPIDAPI_PROXY_SECRET' \\
-  --data-binary @examples/rapidapi-score-request.json
-```
 
 ## Treinamento
 O Dockerfile instala dependências e treina o artefato durante a construção da imagem. Para treino local:
@@ -28,23 +40,14 @@ python scripts/train_model.py
 ```
 
 ## Execução local
+Configure `API_KEY` no ambiente local e execute:
 ```bash
 uvicorn api.main:app --reload
 ```
 O modelo precisa existir em `artifacts/fraud_model.joblib`. O endpoint de saúde permanece acessível sem o modelo; os endpoints de pontuação retornam HTTP 503 até que o artefato seja carregado.
 
-## RapidAPI
-1. Hospede o container em um serviço público HTTPS compatível com Docker.
-2. Cadastre a URL base do serviço como API host na RapidAPI.
-3. Configure `RAPIDAPI_PROXY_SECRET` no ambiente do host com o segredo fornecido pela RapidAPI.
-4. Mantenha `REQUIRE_RAPIDAPI_SECRET=true`. A API valida `X-RapidAPI-Proxy-Secret`.
-5. Importe o contrato OpenAPI de `/openapi.json` e configure planos, limites e preços no painel RapidAPI.
-
-A RapidAPI administra a autenticação dos consumidores e a cobrança de planos. O segredo do proxy protege o host contra chamadas diretas que não passem pelo gateway. Não publique o segredo no repositório.
-
 ## Variáveis de ambiente
-- `RAPIDAPI_PROXY_SECRET`: segredo privado do proxy.
-- `REQUIRE_RAPIDAPI_SECRET`: exige segredo configurado.
+- `API_KEY`: chave privada de autenticação dos consumidores; obrigatória para pontuação.
 - `FRAUD_THRESHOLD`: limiar probabilístico entre 0 e 1, padrão 0.30.
 - `MODEL_PATH`: caminho do artefato serializado.
 
