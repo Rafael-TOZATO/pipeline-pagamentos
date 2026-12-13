@@ -36,7 +36,8 @@ def test_score_response(monkeypatch):
     assert body["risk_score"] == 0.2
 
 
-def test_invalid_feature_set():
+def test_invalid_feature_set(monkeypatch):
+    monkeypatch.setattr(service, "_model", FakeModel())
     payload = sample_payload()
     payload["features"].pop("V28")
     client = TestClient(service.app)
