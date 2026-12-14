@@ -112,3 +112,23 @@ def test_model_unavailable(monkeypatch):
         "/transactions/score", json=sample_payload(), headers=auth_headers()
     )
     assert response.status_code == 503
+
+
+def test_openapi_exposes_direct_api_key_header():
+    schema = TestClient(service.app).get("/openapi.json")
+    assert schema.status_code == 200
+    paths = schema.json()["paths"]
+    for endpoint in ("/transactions/score", "/transactions/batch-score"):
+        parameters = paths[endpoint]["post"].get("parameters", [])
+        assert any(
+            item.get("name") == "X-API-Key" and item.get("in") == "header"
+            for item in parameters
+        )
+
+
+def test_root_and_health_are_public():
+    client = TestClient(service.app)
+    assert client.get("/").status_code == 200
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert "model_loaded" in health.json()

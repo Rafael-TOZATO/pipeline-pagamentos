@@ -1,7 +1,20 @@
 # Real-Time Payment Fraud Detection API
 
-Camada HTTP de inferência para o projeto [pipeline-pagamentos](https://github.com/Rafael-TOZATO/pipeline-pagamentos). A API acrescenta pontuação síncrona de risco sem substituir a arquitetura de streaming existente.
+Camada REST de inferência síncrona do projeto [pipeline-pagamentos](https://github.com/Rafael-TOZATO/pipeline-pagamentos).
 
-A autenticação é direta, por chave privada própria, enviada no cabeçalho `X-API-Key`. A configuração operacional, os endpoints, os testes e os procedimentos de rotação estão documentados em [API_DEPLOYMENT.md](API_DEPLOYMENT.md). Não há dependência de gateway RapidAPI.
+## Contrato da ferramenta
 
-**Importante:** o modelo atual foi treinado com variáveis PCA anonimizadas V1–V28. Uma integração comercial com transações reais requer transformação de entrada compatível, validada e documentada. Não use a saída como decisão financeira automática.
+A pontuação recebe `transaction_id` opcional, `time`, `amount` e um objeto `features` contendo exatamente `V1` até `V28`. A API deriva `Amount_log`, valida os dados e retorna pontuação, nível de risco e decisão indicativa. O endpoint em lote aceita até 100 registros.
+
+- `GET /health`: disponibilidade do serviço e do modelo.
+- `GET /docs`: contrato OpenAPI interativo.
+- `POST /transactions/score`: pontuação individual.
+- `POST /transactions/batch-score`: pontuação em lote.
+
+Os endpoints de pontuação exigem uma chave privada própria no cabeçalho `X-API-Key`. Não há dependência de gateway RapidAPI.
+
+## Validação e limites
+
+O Quality Gate cobre schema, transformação de atributos, autenticação, contrato OpenAPI e inferência HTTP com modelo treinado. O formato V1–V28 corresponde a componentes anonimizados/PCA do benchmark público. Não há no repositório conversor validado de dados convencionais de pagamentos para esses componentes. A ferramenta está validada para o contrato do benchmark, não para integração direta com qualquer adquirente ou processador.
+
+Consulte [API_DEPLOYMENT.md](API_DEPLOYMENT.md) para configuração, exemplos de requisição, implantação e limitações de uso.
