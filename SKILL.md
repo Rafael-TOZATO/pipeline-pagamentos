@@ -1,80 +1,103 @@
 ---
 name: pipeline-pagamentos-fraude-streaming
-description: Arquitetura pipelines de pagamentos em tempo real com PostgreSQL CDC, Debezium, Avro e Flink SQL, além de API FastAPI para inferência de risco de fraude, autenticação, validação e Quality Gate.
+description: Projete, valide e documente pipelines de pagamentos em tempo real com PostgreSQL CDC, Debezium, Kafka, Avro e Flink SQL; implemente API FastAPI de inferência antifraude com autenticação, contratos, testes e governança de qualidade.
 ---
 
 # Pipeline de Pagamentos em Tempo Real e Detecção de Fraude
 
-## Quando usar esta skill
-Use esta skill para arquitetar, revisar, implementar ou documentar soluções de processamento de pagamentos e detecção de fraude. Abrange a cadeia PostgreSQL → CDC Debezium → tópicos Avro → Flink SQL → consumo, além da API HTTP de inferência do repositório, contratos de dados, segurança, testes e governança de qualidade.
+## Finalidade
+Esta skill orienta atividades de arquitetura, implementação, revisão técnica, validação e documentação de soluções de processamento de pagamentos e análise de risco. O escopo combina streaming orientado a eventos com uma API complementar de inferência de Machine Learning.
 
-## Escopo funcional
+## Quando utilizar
+- Projetar ou revisar captura de alterações PostgreSQL por CDC.
+- Definir contratos Avro e estratégia de compatibilidade de schemas.
+- Desenhar ingestão e processamento de eventos com Kafka e Flink SQL.
+- Implementar autenticação, validação e endpoints HTTP para pontuação de risco.
+- Revisar testes, automações CI/CD, segurança e Quality Gates.
+- Documentar limitações de domínio, qualidade dos dados e critérios de homologação.
 
-### 1. Pipeline de streaming
-- Modelagem de tabelas PostgreSQL e captura de alterações por Debezium CDC.
-- Definição de tópicos, contratos Avro e compatibilidade de schemas.
-- Processamento e enriquecimento com Flink SQL, janelas temporais e tratamento de eventos atrasados ou duplicados.
-- Configuração de ACLs com princípio do menor privilégio para produtores e consumidores.
-- Validação de conectores, schemas, scripts e configurações.
+## Arquitetura de referência
+1. PostgreSQL armazena os registros transacionais.
+2. Debezium captura inserções, atualizações e exclusões por Change Data Capture.
+3. Kafka distribui os eventos em tópicos.
+4. Avro define contratos tipados e versionados.
+5. Flink SQL enriquece eventos, aplica janelas temporais e identifica padrões.
+6. Consumidores analíticos recebem eventos processados e alertas.
+7. O módulo Python de Machine Learning executa análise complementar; a API FastAPI expõe inferência HTTP síncrona.
 
-### 2. API de inferência
-A aplicação FastAPI disponibiliza:
-- `GET /`: metadados básicos do serviço.
-- `GET /health`: estado do serviço e disponibilidade do modelo.
-- `GET /docs`: documentação OpenAPI/Swagger.
+A camada batch de Machine Learning e a API não substituem o pipeline de streaming. Devem ser tratadas como componentes complementares.
+
+## Contrato da API de inferência
+A aplicação está implementada em `api/main.py` e documentada em `README_API.md`. Disponibiliza:
+- `GET /`: metadados do serviço.
+- `GET /health`: estado do processo e disponibilidade do modelo.
+- `GET /docs`: documentação OpenAPI.
 - `POST /transactions/score`: pontuação individual.
-- `POST /transactions/batch-score`: pontuação em lote de 1 a 100 transações.
+- `POST /transactions/batch-score`: pontuação de 1 a 100 transações.
 
-Os endpoints de pontuação exigem autenticação direta por chave privada no cabeçalho HTTP `X-API-Key`. Não pressupor dependência de RapidAPI ou de outro gateway. A chave deve ser armazenada como variável sensível `API_KEY` no ambiente de execução e nunca deve ser incluída no código, em exemplos públicos, URLs ou logs.
+Os endpoints de pontuação exigem chave privada no cabeçalho HTTP `X-API-Key`. A chave deve ser configurada como variável sensível `API_KEY` no ambiente de execução. Não utilizar credenciais de gateway externo, não inserir chaves no código, em URLs, exemplos públicos ou logs.
 
-### 3. Contrato atual do modelo
-Cada transação enviada à API contém:
+### Campos de entrada
+Cada registro contém:
 - `transaction_id`: identificador opcional.
 - `time`: tempo relativo em segundos, conforme a base de referência.
 - `amount`: valor numérico não negativo.
 - `features`: objeto com exatamente 28 componentes numéricos finitos, de `V1` a `V28`.
 
-A API deriva `Amount_log = log1p(amount)`, valida a estrutura e organiza os atributos na ordem esperada pelo modelo. A resposta apresenta `risk_score`, `risk_level`, `decision`, `threshold` e `model_version`. A decisão `approve` ou `review` é indicativa e não equivale a autorização financeira.
+A API deriva `Amount_log = log1p(amount)`, valida os atributos e organiza as colunas na ordem esperada pelo modelo. A resposta inclui `risk_score`, `risk_level`, `decision`, `threshold` e `model_version`.
 
-**Limitação obrigatória de domínio:** V1–V28 são componentes anonimizados/PCA do benchmark público utilizado no treinamento. Não podem ser reconstruídos diretamente a partir de campos convencionais, como número do cartão, titular, estabelecimento, moeda ou valor. O repositório não fornece conversor validado de dados convencionais de adquirentes ou processadores para V1–V28. Não afirmar compatibilidade universal com payloads de pagamentos reais nem recomendar decisões financeiras automatizadas com base apenas nessa saída.
+## Limitação obrigatória do modelo
+Os componentes V1–V28 são atributos anonimizados/PCA do benchmark público utilizado no treinamento. Não podem ser reconstruídos diretamente a partir de campos convencionais como número do cartão, titular, estabelecimento, moeda ou valor. O repositório não fornece transformador validado de dados convencionais de adquirentes ou processadores para V1–V28.
 
-## Entradas esperadas
-- Estrutura dos eventos de pagamento: identificador, valor, moeda, timestamp, origem/destino, método e status, conforme disponibilidade e política de dados.
-- Critérios de enriquecimento e regras de fraude: janelas temporais, limites, frequência anômala e cruzamento de histórico.
-- Para a API atual, payload compatível com o contrato V1–V28 do benchmark.
-- Camada desejada: conector CDC, schema Avro, consulta Flink SQL, ACLs, endpoint HTTP, autenticação, testes ou checklist de Quality Gate.
+Consequentemente:
+- Não declarar compatibilidade universal com payloads de pagamentos reais.
+- Não afirmar que a API processa diretamente qualquer transação de adquirente.
+- Não tratar `approve` ou `review` como autorização financeira.
+- Não utilizar a pontuação isoladamente para aprovar, bloquear ou liquidar pagamentos.
+- Identificar métricas do benchmark como experimentais, não como desempenho de produção.
 
-## Fluxo recomendado de execução
-1. **Modelar ingestão CDC e contratos Avro:** identificar tabelas monitoradas, configurar Debezium, tópicos e schemas com tipagem e compatibilidade explícitas.
-2. **Estruturar processamento Flink SQL:** desenvolver enriquecimento e regras de detecção com janelas, chaves de particionamento e tratamento de eventos fora de ordem ou duplicados.
-3. **Configurar governança de acesso:** separar identidades e permissões por menor privilégio. Utilizar variáveis de ambiente e arquivos de exemplo com placeholders, sem credenciais reais.
-4. **Integrar a API quando aplicável:** documentar URL base, método, endpoint, corpo JSON, cabeçalho `X-API-Key`, códigos HTTP e estrutura de resposta. Nunca expor a chave em frontend público ou repositório.
-5. **Validar o contrato e a inferência:** testar schema, atributos obrigatórios, autenticação válida/inválida/ausente, limites de lote, disponibilidade do modelo e resposta HTTP.
-6. **Aplicar Quality Gate:** executar detecção de segredos, validações de sintaxe, lint, validação de JSON/Avro e testes automatizados antes do merge e deploy.
+## Fluxo recomendado
+1. Identificar tabelas PostgreSQL, chaves e dados estritamente necessários.
+2. Definir publicação CDC, tópicos Kafka, retenção e estratégia de particionamento.
+3. Versionar schemas Avro e verificar compatibilidade entre versões.
+4. Configurar Flink SQL com chaves, event time, watermark, janelas e tratamento de duplicidade e atraso.
+5. Aplicar ACLs de menor privilégio para produtores e consumidores.
+6. Configurar segredos exclusivamente no ambiente de execução.
+7. Validar o contrato da API, autenticação, limites de lote e disponibilidade do artefato.
+8. Executar verificações estáticas, testes automatizados e testes de integração.
+9. Registrar evidências, limitações conhecidas e critérios de aceite.
 
 ## Segurança e governança
-- Nunca versionar credenciais, tokens, URLs de conexão reais, IDs privados de contas ou dados pessoais.
-- Manter arquivos `.env` fora do Git e fornecer `.env.example` apenas com placeholders.
-- Armazenar `API_KEY` como segredo no provedor de hospedagem e rotacioná-la imediatamente em caso de exposição.
-- Não colocar a chave de API em código cliente, query string, documentação pública com valor real ou logs.
-- Diferenciar validação estática, teste automatizado, teste de integração cloud e homologação de negócio.
-- Tratar `401` como ausência ou invalidade da chave; tratar `503` como indisponibilidade de configuração/artefato conforme o serviço.
-- Não considerar a implantação concluída como evidência suficiente de prontidão para produção financeira.
+- Nunca versionar senhas, tokens, chaves, URLs de conexão com credenciais ou dados pessoais.
+- Manter arquivos `.env` fora do Git e fornecer apenas arquivos de exemplo com placeholders.
+- Armazenar `API_KEY` como segredo no provedor de hospedagem e rotacioná-la após qualquer exposição.
+- Aplicar ACLs específicas por identidade e recurso, evitando permissões amplas.
+- Tratar HTTP 401 como chave ausente ou inválida e HTTP 503 como configuração ou artefato indisponível.
+- Diferenciar validação estática, testes unitários, testes de integração cloud e homologação de negócio.
+- Não considerar deployment bem-sucedido como evidência suficiente de prontidão para produção financeira.
 
-## Limitações e critérios para uso financeiro real
-Antes de utilizar o modelo em operações reais, exigir:
-- transformação validada dos dados do adquirente/processador para atributos compatíveis;
-- dados representativos e validação temporal e de domínio;
-- calibração do limiar conforme custos de falsos positivos e falsos negativos;
-- avaliação de segurança, privacidade e requisitos regulatórios;
-- monitoramento de deriva, desempenho e qualidade dos dados;
-- revisão operacional e mecanismo de intervenção humana.
+## Quality Gate
+O repositório contém workflows em `.github/workflows/`. A validação deve contemplar:
+- detecção de segredos;
+- sintaxe e lint de scripts shell;
+- sintaxe JSON dos conectores e evidências;
+- estrutura dos contratos Avro;
+- testes automatizados da API;
+- autenticação válida, inválida e ausente;
+- validação de atributos, transformação e limites de lote;
+- inferência HTTP com artefato de modelo treinado.
 
-As métricas obtidas no benchmark são experimentais e não demonstram desempenho em produção. A saída da API não deve, isoladamente, aprovar, bloquear ou liquidar pagamentos.
+Testes de integração com Confluent Cloud, PostgreSQL, Schema Registry e Flink devem ser identificados separadamente e não podem ser declarados como executados quando não houver ambiente disponível.
 
-## Referências do repositório
-- `README_API.md`: visão geral do contrato HTTP.
-- `API_DEPLOYMENT.md`: implantação, autenticação, exemplos e limitações.
-- `DEPLOYMENT_STATUS.md`: situação documentada do deployment.
-- `api/main.py` e `api/schemas.py`: implementação e schemas da API.
+## Critérios para uso em produção financeira
+Antes de qualquer aplicação operacional, exigir dados representativos, transformação de atributos validada, avaliação temporal, calibração do limiar conforme custos de falso positivo e falso negativo, monitoramento de deriva, avaliação de segurança e privacidade, revisão regulatória e mecanismo de intervenção humana.
+
+## Arquivos de referência
+- `README.md`: visão geral e arquitetura do projeto.
+- `README_API.md`: contrato HTTP da API.
+- `API_DEPLOYMENT.md`: implantação, autenticação e exemplos.
+- `DEPLOYMENT_STATUS.md`: estado documentado do deployment.
+- `api/main.py`: implementação FastAPI.
 - `tests/test_api.py`: testes automatizados do contrato.
+- `schemas/`: contratos Avro versionados.
+- `sql/`: consultas e processamento Flink SQL.
