@@ -12,13 +12,11 @@ permissions:
 
 jobs:
   quality:
-    name: Shell and JSON validation
+    name: Repository quality checks
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Scan for exposed secrets
         uses: gitleaks/gitleaks-action@v2.3.9
@@ -29,10 +27,23 @@ jobs:
         run: bash -n setup.sh teardown.sh
 
       - name: Lint shell scripts
-        run: shellcheck --exclude=SC1091 setup.sh teardown.sh
-
-      - name: Validate JSON and Avro syntax
         run: |
-          for file in connectors/cdc.json. evidencias/01-envelopes-cdc.json. schemas/payment_v2.avsc schemas/payment_v3_broken.avsc; do
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+          shellcheck --exclude=SC1091 setup.sh teardown.sh
+
+      - name: Validate JSON and Avro JSON syntax
+        run: |
+          set -euo pipefail
+          for file in connectors/cdc.json evidencias/01-envelopes-cdc.json; do
             jq -e . "$file" >/dev/null
+          done
+          for file in schemas/payment_v2.avsc schemas/payment_v3.avsc; do
+            jq -e '
+              .type == "record" and
+              (.name | type == "string") and
+              (.namespace | type == "string") and
+              (.fields | type == "array" and length > 0) and
+              ([.fields[].name] | length == (unique | length))
+            ' "$file" >/dev/null
           done
