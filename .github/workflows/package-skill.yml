@@ -1,0 +1,47 @@
+name: Package Agensi Skill
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "SKILL.md"
+      - "README.md"
+      - "README_API.md"
+      - "API_DEPLOYMENT.md"
+      - "DEPLOYMENT_STATUS.md"
+      - "api/**"
+      - "tests/test_api.py"
+      - "schemas/**"
+      - "sql/**"
+      - "connectors/**"
+      - "evidencias/**"
+      - ".github/workflows/package-skill.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate required skill entrypoint
+        run: |
+          test -s SKILL.md
+          grep -q '^name: pipeline-pagamentos-fraude-streaming$' SKILL.md
+          grep -q '^description:' SKILL.md
+      - name: Build upload package
+        run: |
+          mkdir -p dist
+          zip -r dist/pipeline-pagamentos-fraude-streaming.zip \
+            SKILL.md README.md README_API.md API_DEPLOYMENT.md DEPLOYMENT_STATUS.md \
+            api tests/test_api.py schemas sql connectors evidencias
+          test -s dist/pipeline-pagamentos-fraude-streaming.zip
+          unzip -l dist/pipeline-pagamentos-fraude-streaming.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agensi-skill-package
+          path: dist/pipeline-pagamentos-fraude-streaming.zip
+          if-no-files-found: error
+          retention-days: 14
