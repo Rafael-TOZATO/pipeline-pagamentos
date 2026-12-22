@@ -1,0 +1,28 @@
+{
+  "type": "record",
+  "name": "PaymentEvent",
+  "namespace": "com.bootcamp.payments.v3",
+  "doc": "Payment event schema v3. Retains the v2 fields and adds optional risk metadata with defaults for backward-compatible readers.",
+  "fields": [
+    {"name": "tx_id", "type": "string"},
+    {"name": "account_id", "type": "string"},
+    {"name": "card_id", "type": "string"},
+    {
+      "name": "amount",
+      "type": {
+        "type": "bytes",
+        "logicalType": "decimal",
+        "precision": 15,
+        "scale": 2
+      },
+      "doc": "Money value stored as bytes decimal",
+      "connect.parameters": {"scale": "2", "connect.decimal.precision": "15"}
+    },
+    {"name": "currency", "type": "string", "default": "BRL"},
+    {"name": "merchant_id", "type": "string"},
+    {"name": "timestamp", "type": "string"},
+    {"name": "status", "type": "string", "default": "PENDING"},
+    {"name": "risk_score", "type": ["null", "double"], "default": null},
+    {"name": "risk_level", "type": ["null", "string"], "default": null}
+  ]
+}
