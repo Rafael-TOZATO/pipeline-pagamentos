@@ -1,0 +1,42 @@
+{
+  "schema": {
+    "type": "struct",
+    "fields": [
+      {
+        "type": "struct",
+        "fields": [
+          {"type": "string", "optional": false, "field": "tx_id"},
+          {"type": "string", "optional": false, "field": "account_id"},
+          {"type": "bytes", "optional": false, "field": "amount"},
+          {"type": "string", "optional": false, "field": "status"}
+        ],
+        "optional": true,
+        "field": "before"
+      },
+      {
+        "type": "struct",
+        "fields": [
+          {"type": "string", "optional": false, "field": "tx_id"},
+          {"type": "string", "optional": false, "field": "account_id"},
+          {"type": "bytes", "optional": false, "field": "amount"},
+          {"type": "string", "optional": false, "field": "status"}
+        ],
+        "optional": true,
+        "field": "after"
+      },
+      {"type": "string", "optional": false, "field": "op"}
+    ],
+    "optional": false,
+    "name": "com.bootcamp.payments.Envelope"
+  },
+  "payload": {
+    "before": null,
+    "after": {
+      "tx_id": "TX-998877",
+      "account_id": "ACC-443322",
+      "amount": "1500.00",
+      "status": "APPROVED"
+    },
+    "op": "c"
+  }
+}
