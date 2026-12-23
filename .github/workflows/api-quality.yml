@@ -3,6 +3,7 @@ name: API Quality Gate
 on:
   pull_request:
     paths:
+      - "SKILL.md"
       - "api/**"
       - "tests/test_api.py"
       - "tests/smoke_inference.py"
