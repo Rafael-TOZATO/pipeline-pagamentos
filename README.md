@@ -80,10 +80,13 @@ As verificações estáticas e os testes automatizados não substituem testes de
 
 ## Execução
 
-1. Clone o repositório.
-2. Configure o arquivo `.env` com base em `.env.example`.
-3. Execute `./setup.sh` no ambiente compatível.
-4. Para a análise de fraude, abra o notebook no Google Colab e execute as células em sequência.
+1. Clone o repositório e instale a Confluent CLI e `jq`.
+2. Autentique a CLI com `confluent login`.
+3. Configure o arquivo `.env` com base em `.env.example`, informando host, porta, banco, usuário e senha PostgreSQL com permissão de replicação lógica.
+4. Execute `./setup.sh`. O script provisiona recursos Confluent Cloud, cria ACLs de menor privilégio, gera uma chave Kafka temporária para o service account do conector e cria o PostgreSQL CDC Source V2. A configuração temporária com segredos é removida ao final.
+5. Confirme o estado do conector com `confluent connect cluster list` e valide a chegada de eventos nos tópicos `cdc_payments.*`.
+6. Para executar o processamento Flink, registre as tabelas de origem e destino no catálogo do ambiente e então aplique o modelo SQL em `sql/fraud_detection.sql`.
+7. Para a análise batch de fraude, abra o notebook no Google Colab e execute as células em sequência.
 
 ## Tecnologias
 
