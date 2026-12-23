@@ -57,12 +57,27 @@ cluster_json=$(confluent kafka cluster create "$CLUSTER_NAME" --type BASIC --clo
 cluster_id=$(jq -er '.id' <<<"$cluster_json")
 confluent kafka cluster use "$cluster_id"
 
-echo "[3/7] Confirmando Schema Registry do ambiente..."
+echo "[3/8] Aguardando o cluster Kafka ficar operacional..."
+cluster_status=""
+for attempt in $(seq 1 30); do
+  cluster_status=$(confluent kafka cluster describe "$cluster_id" --output json | jq -r '.status // empty')
+  if [[ "$cluster_status" == "UP" || "$cluster_status" == "READY" ]]; then
+    break
+  fi
+  echo "Cluster ainda não está pronto (status: ${cluster_status:-desconhecido}); tentativa $attempt/30."
+  sleep 10
+done
+if [[ "$cluster_status" != "UP" && "$cluster_status" != "READY" ]]; then
+  echo "Erro: cluster Kafka não ficou operacional dentro do limite de espera."
+  exit 1
+fi
+
+echo "[4/8] Confirmando Schema Registry do ambiente..."
 # Em Confluent CLI v4, o Schema Registry é provisionado automaticamente no ambiente
 # após a criação do primeiro cluster Kafka.
 confluent schema-registry cluster describe --output json >/dev/null
 
-echo "[4/7] Criando identidades e permissões de menor privilégio..."
+echo "[5/8] Criando identidades e permissões de menor privilégio..."
 producer_sa=$(confluent iam service-account create payments-cdc-producer --description "PostgreSQL CDC source connector" --output json | jq -er '.id')
 consumer_sa=$(confluent iam service-account create payments-stream-consumer --description "Payments stream consumer" --output json | jq -er '.id')
 
@@ -71,12 +86,12 @@ confluent kafka acl create --allow --service-account "$producer_sa" --operations
 confluent kafka acl create --allow --service-account "$consumer_sa" --operations read --prefix --topic "$TOPIC_PREFIX"
 confluent kafka acl create --allow --service-account "$consumer_sa" --operations read --prefix --consumer-group "payments-"
 
-echo "[5/7] Gerando credencial Kafka restrita ao service account do conector..."
+echo "[6/8] Gerando credencial Kafka restrita ao service account do conector..."
 key_json=$(confluent api-key create --resource "$cluster_id" --service-account "$producer_sa" --description "Payments CDC connector" --output json)
 kafka_api_key=$(jq -er '.key' <<<"$key_json")
 kafka_api_secret=$(jq -er '.secret' <<<"$key_json")
 
-echo "[6/7] Gerando configuração efêmera do conector CDC..."
+echo "[7/8] Gerando configuração efêmera do conector CDC..."
 tmp_config=$(mktemp)
 trap 'rm -f "$tmp_config"' EXIT
 jq \
@@ -102,8 +117,27 @@ jq \
   }' connectors/cdc.json > "$tmp_config"
 chmod 600 "$tmp_config"
 
-echo "[7/7] Criando conector PostgreSQL CDC Source V2..."
+echo "[8/8] Criando conector PostgreSQL CDC Source V2..."
 confluent connect cluster create --config-file "$tmp_config"
 
-echo "Conector solicitado. Verifique o estado com: confluent connect cluster list"
+echo "Aguardando o conector entrar em RUNNING..."
+connector_status=""
+for attempt in $(seq 1 30); do
+  connector_status=$(confluent connect cluster list --output json | jq -r --arg name "$CONNECTOR_NAME" '.[] | select(.name == $name) | .status' | head -n 1)
+  if [[ "$connector_status" == "RUNNING" ]]; then
+    break
+  fi
+  if [[ "$connector_status" == "FAILED" ]]; then
+    echo "Erro: o conector entrou em FAILED. Consulte os logs no Confluent Cloud."
+    exit 1
+  fi
+  echo "Conector ainda não está pronto (status: ${connector_status:-desconhecido}); tentativa $attempt/30."
+  sleep 10
+done
+if [[ "$connector_status" != "RUNNING" ]]; then
+  echo "Erro: conector não atingiu RUNNING dentro do limite de espera."
+  exit 1
+fi
+
+echo "Conector CDC operacional. Verifique a chegada de eventos nos tópicos ${TOPIC_PREFIX}.*."
 echo "O segredo Kafka foi mantido apenas na configuração temporária e não foi gravado no repositório."
