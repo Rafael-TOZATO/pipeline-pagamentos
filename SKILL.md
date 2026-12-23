@@ -58,8 +58,8 @@ Consequentemente:
 
 ## Fluxo recomendado
 1. Identificar tabelas PostgreSQL, chaves e dados estritamente necessários.
-2. Definir publicação CDC, tópicos Kafka, retenção e estratégia de particionamento.
-3. Versionar schemas Avro e verificar compatibilidade entre versões.
+2. Autenticar previamente a Confluent CLI com `confluent login`; configurar `.env` a partir de `.env.example` com os dados PostgreSQL e executar `./setup.sh`. O script cria ambiente, cluster Basic, service accounts, ACLs e conector PostgreSQL CDC Source V2. A criação de recursos Confluent pode gerar cobrança e deve ocorrer apenas no ambiente autorizado.
+3. Confirmar que Schema Registry está provisionado no ambiente Confluent, versionar schemas Avro e verificar compatibilidade entre versões. O conector CDC usa o formato Avro e gera os schemas a partir das tabelas capturadas.
 4. Configurar Flink SQL com chaves, event time, watermark, janelas e tratamento de duplicidade e atraso.
 5. Aplicar ACLs de menor privilégio para produtores e consumidores.
 6. Configurar segredos exclusivamente no ambiente de execução.
@@ -87,7 +87,7 @@ O repositório contém workflows em `.github/workflows/`. A validação deve con
 - validação de atributos, transformação e limites de lote;
 - inferência HTTP com artefato de modelo treinado.
 
-Testes de integração com Confluent Cloud, PostgreSQL, Schema Registry e Flink devem ser identificados separadamente e não podem ser declarados como executados quando não houver ambiente disponível.
+Testes de integração com Confluent Cloud, PostgreSQL, Schema Registry e Flink devem ser identificados separadamente e não podem ser declarados como executados quando não houver ambiente disponível. O script de provisionamento exige uma sessão Confluent CLI autenticada e credenciais PostgreSQL válidas em `.env`; essas credenciais não são armazenadas no repositório.
 
 ## Critérios para uso em produção financeira
 Antes de qualquer aplicação operacional, exigir dados representativos, transformação de atributos validada, avaliação temporal, calibração do limiar conforme custos de falso positivo e falso negativo, monitoramento de deriva, avaliação de segurança e privacidade, revisão regulatória e mecanismo de intervenção humana.
