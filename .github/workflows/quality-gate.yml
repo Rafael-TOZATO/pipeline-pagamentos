@@ -38,6 +38,14 @@ jobs:
           for file in connectors/cdc.json evidencias/01-envelopes-cdc.json; do
             jq -e . "$file" >/dev/null
           done
+          jq -e '
+            .name == "PostgresCdcSourceV2Connector_Payments" and
+            ."connector.class" == "PostgresCdcSourceV2" and
+            ."kafka.auth.mode" == "KAFKA_API_KEY" and
+            ."output.data.format" == "AVRO" and
+            ."tasks.max" == "1" and
+            (."table.include.list" | type == "string" and length > 0)
+          ' connectors/cdc.json >/dev/null
           for file in schemas/payment_v2.avsc schemas/payment_v3.avsc; do
             jq -e '
               .type == "record" and
