@@ -4,17 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "SKILL.md"
-      - "README.md"
-      - "README_API.md"
-      - "API_DEPLOYMENT.md"
-      - "DEPLOYMENT_STATUS.md"
-      - "api/**"
-      - "tests/test_api.py"
-      - "schemas/**"
-      - "sql/**"
-      - "connectors/**"
-      - "evidencias/**"
+      - "**"
       - ".github/workflows/package-skill.yml"
   workflow_dispatch:
 
@@ -26,22 +16,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate required skill entrypoint
+        with:
+          fetch-depth: 0
+      - name: Validate complete repository package
+        shell: bash
         run: |
+          set -euo pipefail
           test -s SKILL.md
           grep -q '^name: pipeline-pagamentos-fraude-streaming$' SKILL.md
           grep -q '^description:' SKILL.md
-      - name: Build upload package
+          for required in README.md README_API.md API_DEPLOYMENT.md DEPLOYMENT_STATUS.md api/main.py api/schemas.py tests/test_api.py tests/smoke_inference.py ml-fraud-detection/README.md ml-fraud-detection/src/fraud_pipeline.py ml-fraud-detection/tests/test_fraud_pipeline.py scripts/train_model.py schemas/payment_v2.avsc schemas/payment_v3.avsc connectors/cdc.json sql/fraud_detection.sql evidencias/01-envelopes-cdc.json; do
+            test -s "$required" || { echo "Missing required package file: $required"; exit 1; }
+          done
+      - name: Build full skill package from tracked repository files
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p dist
-          zip -r dist/pipeline-pagamentos-fraude-streaming.zip \
-            SKILL.md README.md README_API.md API_DEPLOYMENT.md DEPLOYMENT_STATUS.md \
-            api tests/test_api.py schemas sql connectors evidencias
-          test -s dist/pipeline-pagamentos-fraude-streaming.zip
-          unzip -l dist/pipeline-pagamentos-fraude-streaming.zip
+          git archive --format=zip --output=dist/pipeline-pagamentos-agensi-skill.zip HEAD
+          unzip -t dist/pipeline-pagamentos-agensi-skill.zip
+          unzip -Z1 dist/pipeline-pagamentos-agensi-skill.zip | tee dist/package-manifest.txt
+          FILE_COUNT=$(wc -l < dist/package-manifest.txt)
+          echo "Packaged tracked files: $FILE_COUNT"
+          test "$FILE_COUNT" -ge 35
+          unzip -p dist/pipeline-pagamentos-agensi-skill.zip SKILL.md | grep -q '^name: pipeline-pagamentos-fraude-streaming$'
       - uses: actions/upload-artifact@v4
         with:
           name: agensi-skill-package
-          path: dist/pipeline-pagamentos-fraude-streaming.zip
+          path: |
+            dist/pipeline-pagamentos-agensi-skill.zip
+            dist/package-manifest.txt
           if-no-files-found: error
           retention-days: 14
