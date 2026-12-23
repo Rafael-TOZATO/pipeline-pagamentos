@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, "feat/**"]
     paths:
+      - "SKILL.md"
       - "ml-fraud-detection/**"
       - ".github/workflows/ml-fraud-quality.yml"
   pull_request:
