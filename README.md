@@ -9,7 +9,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-16A34A?style=for-the-badge&logo=github" alt="Status ativo">
-  <img src="https://img.shields.io/badge/PYTHON-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/PYTHON-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/APACHE_KAFKA-STREAMING-231F20?style=for-the-badge&logo=apachekafka&logoColor=white" alt="Apache Kafka">
   <img src="https://img.shields.io/badge/POSTGRESQL-NEON-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/FLINK_SQL-PROCESSAMENTO-E6526F?style=for-the-badge&logo=apacheflink&logoColor=white" alt="Flink SQL">
@@ -121,7 +121,7 @@ O repositório inclui uma camada REST para pontuação síncrona de risco transa
   <a href="Curr%C3%ADculo_Executivo_Rafael_Ornelas_Tozato.pdf"><img src="https://img.shields.io/badge/CURR%C3%8DCULO-Visualizar_PDF-166534?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Currículo executivo"></a>
   <a href="https://www.agensi.io/creators/rafael-ornelas-tozato"><img src="https://img.shields.io/badge/AGENSI.IO-Perfil-334155?style=for-the-badge" alt="Agensi.io"></a>
   <a href="https://medium.com/@ornelas.tozato"><img src="https://img.shields.io/badge/MEDIUM-Artigos-000000?style=for-the-badge&logo=medium&logoColor=white" alt="Medium"></a>
-  <a href="https://dev.to/rafaeltozato"><img src="https://img.shields.io/badge/DEV.TO-Community-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white" alt="DEV.to"></a>
+  <a href="https://dev.to/rafaeltozato"><img src="https://img.shields.io/badge/DEV.TO-Community-0A0A0A?style=for-the-badge&logo=devdotto" alt="DEV.to"></a>
   <a href="https://learn.microsoft.com/pt-br/users/rafaelornelastozato-2209"><img src="https://img.shields.io/badge/MICROSOFT_LEARN-Transcript-5E5E5E?style=for-the-badge&logo=microsoft&logoColor=white" alt="Microsoft Learn"></a>
   <a href="mailto:ornelas.tozato@gmail.com"><img src="https://img.shields.io/badge/CONTATO-E--mail-B91C1C?style=for-the-badge&logo=gmail&logoColor=white" alt="E-mail"></a>
 </p>
