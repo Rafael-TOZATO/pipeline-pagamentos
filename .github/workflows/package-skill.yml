@@ -45,7 +45,7 @@ jobs:
           (cd dist && zip -qr pipeline-pagamentos-agensi-skill.zip "$SKILL_NAME")
           unzip -t dist/pipeline-pagamentos-agensi-skill.zip
           unzip -Z1 dist/pipeline-pagamentos-agensi-skill.zip | tee dist/package-manifest.txt
-          FILE_COUNT=$(grep -c "^$SKILL_NAME/[^/]" dist/package-manifest.txt)
+          FILE_COUNT=$(grep -E -c "^$SKILL_NAME/.+[^/]$" dist/package-manifest.txt)
           echo "Packaged files inside $SKILL_NAME/: $FILE_COUNT"
           test "$FILE_COUNT" -ge 35
           unzip -p dist/pipeline-pagamentos-agensi-skill.zip "$SKILL_NAME/SKILL.md" | grep -q "^name: $SKILL_NAME$"
