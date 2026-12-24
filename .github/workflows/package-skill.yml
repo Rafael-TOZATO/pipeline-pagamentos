@@ -24,22 +24,26 @@ jobs:
           set -euo pipefail
           test -s SKILL.md
           grep -q '^name: pipeline-pagamentos-fraude-streaming$' SKILL.md
-          grep -q '^description:' SKILL.md
+          grep -q '^description: .*Use esta skill quando' SKILL.md
           for required in README.md README_API.md API_DEPLOYMENT.md DEPLOYMENT_STATUS.md api/main.py api/schemas.py tests/test_api.py tests/smoke_inference.py ml-fraud-detection/README.md ml-fraud-detection/src/fraud_pipeline.py ml-fraud-detection/tests/test_fraud_pipeline.py scripts/train_model.py schemas/payment_v2.avsc schemas/payment_v3.avsc connectors/cdc.json sql/fraud_detection.sql evidencias/01-envelopes-cdc.json; do
             test -s "$required" || { echo "Missing required package file: $required"; exit 1; }
           done
-      - name: Build full skill package from tracked repository files
+      - name: Build Agensi skill folder and ZIP from tracked repository files
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dist
-          git archive --format=zip --output=dist/pipeline-pagamentos-agensi-skill.zip HEAD
+          SKILL_NAME="pipeline-pagamentos-fraude-streaming"
+          mkdir -p "dist/$SKILL_NAME"
+          git archive --format=tar HEAD | tar -xf - -C "dist/$SKILL_NAME"
+          test -s "dist/$SKILL_NAME/SKILL.md"
+          grep -q "^name: $SKILL_NAME$" "dist/$SKILL_NAME/SKILL.md"
+          (cd dist && zip -qr pipeline-pagamentos-agensi-skill.zip "$SKILL_NAME")
           unzip -t dist/pipeline-pagamentos-agensi-skill.zip
           unzip -Z1 dist/pipeline-pagamentos-agensi-skill.zip | tee dist/package-manifest.txt
-          FILE_COUNT=$(wc -l < dist/package-manifest.txt)
-          echo "Packaged tracked files: $FILE_COUNT"
+          FILE_COUNT=$(grep -c "^$SKILL_NAME/[^/]" dist/package-manifest.txt)
+          echo "Packaged files inside $SKILL_NAME/: $FILE_COUNT"
           test "$FILE_COUNT" -ge 35
-          unzip -p dist/pipeline-pagamentos-agensi-skill.zip SKILL.md | grep -q '^name: pipeline-pagamentos-fraude-streaming$'
+          unzip -p dist/pipeline-pagamentos-agensi-skill.zip "$SKILL_NAME/SKILL.md" | grep -q "^name: $SKILL_NAME$"
       - uses: actions/upload-artifact@v4
         with:
           name: agensi-skill-package
