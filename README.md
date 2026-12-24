@@ -9,7 +9,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/STATUS-ATIVO-16A34A?style=for-the-badge&logo=github" alt="Status ativo">
-  <img src="https://img.shields.io/badge/PYTHON-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/PYTHON-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/APACHE_KAFKA-STREAMING-231F20?style=for-the-badge&logo=apachekafka&logoColor=white" alt="Apache Kafka">
   <img src="https://img.shields.io/badge/POSTGRESQL-NEON-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/FLINK_SQL-PROCESSAMENTO-E6526F?style=for-the-badge&logo=apacheflink&logoColor=white" alt="Flink SQL">
