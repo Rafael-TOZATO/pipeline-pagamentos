@@ -11,13 +11,13 @@ Verificação do pacote ZIP de distribuição da skill, comparando o ZIP de subm
 
 ## Evidências verificadas
 
-- O ZIP de submissão contém 46 arquivos, com `SKILL.md` diretamente na raiz.
+- O ZIP de submissão contém 47 arquivos, agrupados em uma única pasta de skill chamada `pipeline-pagamentos-fraude-streaming/`, com `SKILL.md` diretamente na raiz dessa pasta.
 - O ZIP de submissão e o ZIP de referência do repositório possuem os mesmos 46 caminhos de arquivos e conteúdos idênticos.
-- A integridade do arquivo ZIP foi confirmada por leitura integral do arquivo, sem erro de CRC.
+- A integridade do arquivo ZIP foi confirmada por leitura integral do arquivo, sem erro de CRC. O pacote foi reconstruído com uma única pasta de skill nomeada, contendo os 47 arquivos e todos os caminhos de referência exigidos.
 - Os arquivos JSON e Avro foram carregados com sucesso como JSON válido.
 - Os scripts `setup.sh` e `teardown.sh` passaram na verificação de sintaxe Bash.
 - Os módulos Python foram compilados com `compileall` sem erro.
-- A suíte `tests/test_api.py` foi executada: **12 testes aprovados, 0 falhas**.
+- As suítes `tests/test_api.py` e `ml-fraud-detection/tests/test_fraud_pipeline.py` foram executadas: **14 testes aprovados, 0 falhas**.
 - Foram observados dois avisos de descontinuação relacionados ao uso de `FastAPI.on_event`; não impediram a execução dos testes.
 
 ## Limites da homologação
