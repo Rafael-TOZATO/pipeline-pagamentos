@@ -52,7 +52,7 @@ jobs:
           echo "Packaged files inside $SKILL_NAME/: $FILE_COUNT"
           test "$FILE_COUNT" -ge 35
           unzip -p dist/pipeline-pagamentos-agensi-skill.zip "$SKILL_NAME/SKILL.md" | grep -q "^name: $SKILL_NAME$"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: agensi-skill-package
           path: |
