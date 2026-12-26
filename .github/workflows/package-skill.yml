@@ -33,22 +33,25 @@ jobs:
           for required in README.md README_API.md API_DEPLOYMENT.md DEPLOYMENT_STATUS.md api/main.py api/schemas.py tests/test_api.py tests/smoke_inference.py ml-fraud-detection/README.md ml-fraud-detection/src/fraud_pipeline.py ml-fraud-detection/tests/test_fraud_pipeline.py scripts/train_model.py schemas/payment_v2.avsc schemas/payment_v3.avsc connectors/cdc.json sql/fraud_detection.sql evidencias/01-envelopes-cdc.json; do
             test -s "$required" || { echo "Missing required package file: $required"; exit 1; }
           done
-      - name: Build flat Agensi ZIP with SKILL.md at archive root
+      - name: Build Agensi ZIP with one named skill directory
         shell: bash
         run: |
           set -euo pipefail
           SKILL_NAME="pipeline-pagamentos-fraude-streaming"
-          mkdir -p dist/package
-          git archive --format=tar HEAD | tar -xf - -C dist/package
-          test -s dist/package/SKILL.md
-          grep -q "^name: $SKILL_NAME$" dist/package/SKILL.md
-          (cd dist/package && zip -qr ../pipeline-pagamentos-agensi-skill.zip .)
+          mkdir -p "dist/package/$SKILL_NAME"
+          git archive --format=tar HEAD | tar -xf - -C "dist/package/$SKILL_NAME"
+          test -s "dist/package/$SKILL_NAME/SKILL.md"
+          grep -q "^name: $SKILL_NAME$" "dist/package/$SKILL_NAME/SKILL.md"
+          for required in README.md README_API.md API_DEPLOYMENT.md DEPLOYMENT_STATUS.md api/main.py api/schemas.py tests/test_api.py tests/smoke_inference.py schemas/payment_v2.avsc schemas/payment_v3.avsc connectors/cdc.json sql/fraud_detection.sql scripts/train_model.py setup.sh teardown.sh evidencias/01-envelopes-cdc.json evidencias/HOMOLOGACAO_TECNICA_AGENSI.md; do
+            test -s "dist/package/$SKILL_NAME/$required" || { echo "Missing required package file: $required"; exit 1; }
+          done
+          (cd dist/package && zip -qr ../pipeline-pagamentos-agensi-skill.zip "$SKILL_NAME")
           unzip -t dist/pipeline-pagamentos-agensi-skill.zip
           unzip -Z1 dist/pipeline-pagamentos-agensi-skill.zip | tee dist/package-manifest.txt
-          FILE_COUNT=$(grep -E -c '^[^/].*[^/]$' dist/package-manifest.txt)
-          echo "Packaged files at archive root: $FILE_COUNT"
+          FILE_COUNT=$(grep -E -c "/[^/]+$" dist/package-manifest.txt)
+          echo "Packaged files inside $SKILL_NAME/: $FILE_COUNT"
           test "$FILE_COUNT" -ge 35
-          unzip -p dist/pipeline-pagamentos-agensi-skill.zip SKILL.md | grep -q "^name: $SKILL_NAME$"
+          unzip -p dist/pipeline-pagamentos-agensi-skill.zip "$SKILL_NAME/SKILL.md" | grep -q "^name: $SKILL_NAME$"
       - uses: actions/upload-artifact@v4
         with:
           name: agensi-skill-package
