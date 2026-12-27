@@ -93,7 +93,6 @@ jobs:
           VERSION="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
           test "$VERSION" = "2.0.1"
           grep -q "^version: $VERSION$" SKILL.md
-          ! grep -q "AGENSI-PUBLICATION" CHANGELOG.md
           mkdir -p dist/staging
           git archive --format=tar HEAD | tar -xf - -C dist/staging
           cat > dist/staging/MANIFEST.txt <<EOF

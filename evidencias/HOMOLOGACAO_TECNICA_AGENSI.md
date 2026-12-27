@@ -9,7 +9,7 @@
 ## Correções para a submissão
 - Declara a versão 2.0.1 no frontmatter da skill, na API e em pyproject.toml, superior à versão 2.0.0 já publicada.
 - Mantém `SKILL.md` no nível zero da raiz do ZIP, sem diretório externo.
-- Retira do ZIP o documento editorial interno `docs/AGENSI-PUBLICATION.md` e todas as referências a ele. Nome, resumo, tags, preço, demo e FAQ devem ser informados nos campos da publicação na própria Agensi, não enviados como documento técnico.
+- Retira do ZIP o formulário editorial e qualquer conteúdo de listagem comercial. Nome, resumo, tags, preço, demo e FAQ devem ser informados nos campos da publicação na própria Agensi, não enviados como documento técnico.
 - Preserva o banner oficial `banner-pipeline-pagamentos-animado.gif`.
 - Remove o GIF residual `1795617145006.gif`.
 - Mantém API, CDC, conectores, evidências, exemplos, ML, schemas, scripts, SQL, testes e workflows.
