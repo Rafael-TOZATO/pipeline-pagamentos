@@ -37,7 +37,7 @@ jobs:
             banner-pipeline-pagamentos-animado.gif docs/AGENSI-PUBLICATION.md CHANGELOG.md
           )
           for file in "${required[@]}"; do
-            test -s "$file" || { echo "Missing required file: $file"; exit 1; }
+            if [[ "$file" == "api/__init__.py" ]]; then test -f "$file"; else test -s "$file"; fi || { echo "Missing required file: $file"; exit 1; }
           done
           test ! -e 1795617145006.gif
           grep -q '^name: pipeline-pagamentos-fraude-streaming$' SKILL.md
