@@ -106,18 +106,18 @@ jobs:
           Credentials=No real credentials included; environment templates contain placeholders only
           Media=Original README banner preserved; duplicate root GIF excluded
           EOF
-          (cd dist/staging && zip -qr ../pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip * .[^.]*)
-          unzip -t dist/pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip
-          unzip -Z1 dist/pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip > dist/package-manifest.txt
+          (cd dist/staging && zip -qr ../pipeline-pagamentos-fraude-streaming-2.0.1-agensi-final.zip * .[^.]*)
+          unzip -t dist/pipeline-pagamentos-fraude-streaming-2.0.1-agensi-final.zip
+          unzip -Z1 dist/pipeline-pagamentos-fraude-streaming-2.0.1-agensi-final.zip > dist/package-manifest.txt
           grep -qx 'SKILL.md' dist/package-manifest.txt
           ! grep -q '^pipeline-pagamentos-fraude-streaming/' dist/package-manifest.txt
-          test "$(stat -c%s dist/pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip)" -lt 52428800
-          sha256sum dist/pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip > dist/SHA256SUMS.txt
+          test "$(stat -c%s dist/pipeline-pagamentos-fraude-streaming-2.0.1-agensi-final.zip)" -lt 52428800
+          sha256sum dist/pipeline-pagamentos-fraude-streaming-2.0.1-agensi-final.zip > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final
+          name: pipeline-pagamentos-fraude-streaming-2.0.1-agensi-final
           path: |
-            dist/pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip
+            dist/pipeline-pagamentos-fraude-streaming-2.0.1-agensi-final.zip
             dist/SHA256SUMS.txt
             dist/package-manifest.txt
           if-no-files-found: error
