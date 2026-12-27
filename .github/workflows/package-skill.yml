@@ -113,7 +113,7 @@ jobs:
           ! grep -q '^pipeline-pagamentos-fraude-streaming/' dist/package-manifest.txt
           test "$(stat -c%s dist/pipeline-pagamentos-fraude-streaming-2.0.1-agensi-final.zip)" -lt 52428800
           sha256sum dist/pipeline-pagamentos-fraude-streaming-2.0.1-agensi-final.zip > dist/SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pipeline-pagamentos-fraude-streaming-2.0.1-agensi-final
           path: |
