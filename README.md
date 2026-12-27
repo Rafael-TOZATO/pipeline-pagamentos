@@ -118,7 +118,6 @@ O repositório inclui uma camada REST para pontuação síncrona de risco transa
   <a href="https://github.com/Rafael-TOZATO"><img src="https://img.shields.io/badge/GITHUB-Reposit%C3%B3rios-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
 </p>
 <p align="center">
-  <a href="Curr%C3%ADculo_Executivo_Rafael_Ornelas_Tozato.pdf"><img src="https://img.shields.io/badge/CURR%C3%8DCULO-Visualizar_PDF-166534?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Currículo executivo"></a>
   <a href="https://www.agensi.io/creators/rafael-ornelas-tozato"><img src="https://img.shields.io/badge/AGENSI.IO-Perfil-334155?style=for-the-badge" alt="Agensi.io"></a>
   <a href="https://medium.com/@ornelas.tozato"><img src="https://img.shields.io/badge/MEDIUM-Artigos-000000?style=for-the-badge&logo=medium&logoColor=white" alt="Medium"></a>
   <a href="https://dev.to/rafaeltozato"><img src="https://img.shields.io/badge/DEV.TO-Community-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white" alt="DEV.to"></a>

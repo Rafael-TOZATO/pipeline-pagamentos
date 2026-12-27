@@ -1,16 +1,10 @@
 name: Package Agensi Skill
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "**"
-      - ".github/workflows/package-skill.yml"
   push:
     branches: [main]
-    paths:
-      - "**"
-      - ".github/workflows/package-skill.yml"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -23,40 +17,107 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Validate complete repository package
+      - name: Validate required package files and references
         shell: bash
         run: |
           set -euo pipefail
-          test -s SKILL.md
+          required=(
+            SKILL.md README.md README_API.md API_DEPLOYMENT.md DEPLOYMENT_STATUS.md
+            api/__init__.py api/main.py api/schemas.py tests/test_api.py tests/smoke_inference.py
+            connectors/cdc.json evidencias/01-envelopes-cdc.json evidencias/HOMOLOGACAO_TECNICA_AGENSI.md
+            examples/rapidapi-score-request.json ml-fraud-detection/README.md
+            ml-fraud-detection/notebooks/deteccao_anomalias_transacoes.ipynb
+            ml-fraud-detection/src/fraud_pipeline.py ml-fraud-detection/tests/test_fraud_pipeline.py
+            ml-fraud-detection/requirements.txt ml_fraud_pipeline.py scripts/train_model.py
+            schemas/payment_v2.avsc schemas/payment_v3.avsc sql/fraud_detection.sql
+            Dockerfile Procfile render.yaml requirements.txt requirements-api.txt
+            pyproject.toml pytest.ini setup.sh teardown.sh .env.example .env.api.example
+            .github/workflows/quality-gate.yml .github/workflows/api-quality.yml
+            .github/workflows/ml-fraud-quality.yml .github/workflows/package-skill.yml
+            banner-pipeline-pagamentos-animado.gif docs/AGENSI-PUBLICATION.md CHANGELOG.md
+          )
+          for file in "${required[@]}"; do
+            test -s "$file" || { echo "Missing required file: $file"; exit 1; }
+          done
+          test ! -e 1795617145006.gif
           grep -q '^name: pipeline-pagamentos-fraude-streaming$' SKILL.md
-          grep -q '^description: .*Use esta skill quando' SKILL.md
-          for required in README.md README_API.md API_DEPLOYMENT.md DEPLOYMENT_STATUS.md api/main.py api/schemas.py tests/test_api.py tests/smoke_inference.py ml-fraud-detection/README.md ml-fraud-detection/src/fraud_pipeline.py ml-fraud-detection/tests/test_fraud_pipeline.py scripts/train_model.py schemas/payment_v2.avsc schemas/payment_v3.avsc connectors/cdc.json sql/fraud_detection.sql evidencias/01-envelopes-cdc.json; do
-            test -s "$required" || { echo "Missing required package file: $required"; exit 1; }
-          done
-      - name: Build Agensi ZIP with one named skill directory
+          grep -q '^## Nome da habilidade' docs/AGENSI-PUBLICATION.md
+          grep -q '^## FAQ' docs/AGENSI-PUBLICATION.md
+          if git grep -ni 'agensiantidadahkebangsaan' -- ':!.github/workflows/package-skill.yml'; then
+            echo "Out-of-context Agensi tag remains"; exit 1
+          fi
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          sources = [Path("SKILL.md"), Path("README.md"), Path("README_API.md")]
+          missing = []
+          for source in sources:
+              for target in re.findall(r'\[[^]]*\]\(([^)]+)\)', source.read_text(encoding="utf-8")):
+                  if target.startswith(("http://", "https://", "#", "mailto:")):
+                      continue
+                  target = target.split("#", 1)[0]
+                  if target and not (source.parent / target).resolve().exists():
+                      missing.append(f"{source}: {target}")
+          if missing:
+              raise SystemExit("Broken local references:\n" + "\n".join(missing))
+          PY
+      - name: Validate Python, Bash, JSON and Avro schemas
         shell: bash
         run: |
           set -euo pipefail
-          SKILL_NAME="pipeline-pagamentos-fraude-streaming"
-          mkdir -p "dist/package/$SKILL_NAME"
-          git archive --format=tar HEAD | tar -xf - -C "dist/package/$SKILL_NAME"
-          test -s "dist/package/$SKILL_NAME/SKILL.md"
-          grep -q "^name: $SKILL_NAME$" "dist/package/$SKILL_NAME/SKILL.md"
-          for required in README.md README_API.md API_DEPLOYMENT.md DEPLOYMENT_STATUS.md api/main.py api/schemas.py tests/test_api.py tests/smoke_inference.py schemas/payment_v2.avsc schemas/payment_v3.avsc connectors/cdc.json sql/fraud_detection.sql scripts/train_model.py setup.sh teardown.sh evidencias/01-envelopes-cdc.json evidencias/HOMOLOGACAO_TECNICA_AGENSI.md; do
-            test -s "dist/package/$SKILL_NAME/$required" || { echo "Missing required package file: $required"; exit 1; }
-          done
-          (cd dist/package && zip -qr ../pipeline-pagamentos-agensi-skill.zip "$SKILL_NAME")
-          unzip -t dist/pipeline-pagamentos-agensi-skill.zip
-          unzip -Z1 dist/pipeline-pagamentos-agensi-skill.zip | tee dist/package-manifest.txt
-          FILE_COUNT=$(grep -E -c "/[^/]+$" dist/package-manifest.txt)
-          echo "Packaged files inside $SKILL_NAME/: $FILE_COUNT"
-          test "$FILE_COUNT" -ge 35
-          unzip -p dist/pipeline-pagamentos-agensi-skill.zip "$SKILL_NAME/SKILL.md" | grep -q "^name: $SKILL_NAME$"
+          python -m compileall -q api tests ml-fraud-detection/src ml-fraud-detection/tests scripts ml_fraud_pipeline.py
+          bash -n setup.sh teardown.sh
+          python -m pip install --quiet fastavro
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from fastavro import parse_schema
+          for path in [Path("connectors/cdc.json"), Path("evidencias/01-envelopes-cdc.json")]:
+              json.loads(path.read_text(encoding="utf-8"))
+          schemas = {}
+          for version in ("v2", "v3"):
+              schema = json.loads(Path(f"schemas/payment_{version}.avsc").read_text(encoding="utf-8"))
+              parse_schema(schema)
+              schemas[version] = schema
+          v2 = {field["name"]: field for field in schemas["v2"]["fields"]}
+          v3 = {field["name"]: field for field in schemas["v3"]["fields"]}
+          for name, field in v2.items():
+              assert name in v3, f"v3 removed field {name}"
+              assert field["type"] == v3[name]["type"], f"v3 changed type for {name}"
+          for name in ("risk_score", "risk_level"):
+              assert name in v3 and v3[name].get("default") is None
+          print("JSON and Avro schemas valid; v2 fields preserved in v3.")
+          PY
+      - name: Build root-level Agensi ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+          test "$VERSION" = "2.0.0"
+          mkdir -p dist/staging
+          git archive --format=tar HEAD | tar -xf - -C dist/staging
+          cat > dist/staging/MANIFEST.txt <<EOF
+          Skill=pipeline-pagamentos-fraude-streaming
+          Version=$VERSION
+          Package=Agensi universal SKILL.md ZIP
+          Root=SKILL.md at archive level zero; no wrapping directory
+          Includes=API, CDC connectors, Avro schemas, SQL, ML module, scripts, tests, documentation and workflows
+          Credentials=No real credentials included; environment templates contain placeholders only
+          Media=Original README banner preserved; duplicate root GIF excluded
+          EOF
+          (cd dist/staging && zip -qr ../pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip * .[^.]*)
+          unzip -t dist/pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip
+          unzip -Z1 dist/pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip > dist/package-manifest.txt
+          grep -qx 'SKILL.md' dist/package-manifest.txt
+          ! grep -q '^pipeline-pagamentos-fraude-streaming/' dist/package-manifest.txt
+          test "$(stat -c%s dist/pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip)" -lt 52428800
+          sha256sum dist/pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: agensi-skill-package
+          name: pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final
           path: |
-            dist/pipeline-pagamentos-agensi-skill.zip
+            dist/pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip
+            dist/SHA256SUMS.txt
             dist/package-manifest.txt
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
