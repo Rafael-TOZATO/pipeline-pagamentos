@@ -1,40 +1,55 @@
-# Registro de verificação técnica do pacote Agensi
+# Registro de homologação técnica do pacote Agensi
 
 **Projeto:** Pipeline de Pagamentos em Tempo Real e Detecção de Fraudes  
 **Skill:** `pipeline-pagamentos-fraude-streaming`  
-**Versão declarada no pacote:** 1.1  
-**Data da verificação:** 26/12/2026
+**Versão do pacote:** 2.0.0  
+**Branch:** `main`  
+**Commit de release:** `abdb77f0b8c7c06fcc0e9faa01fec3221cab1a71`  
+**Data da homologação:** 27/12/2026
 
 ## Escopo
+Verificação do repositório e do artefato ZIP de distribuição Agensi, com foco na correção da estrutura de upload, consistência documental, versão, integridade dos arquivos e execução de testes.
 
-Verificação do pacote ZIP de distribuição da skill, comparando o ZIP de submissão, o ZIP do repositório fornecido e a estrutura de arquivos extraída.
+## Correções desta versão
+- Eleva a versão do projeto e da API de forma consistente para 2.0.0, sem regressão em relação à publicação anterior 1.9.
+- Coloca `SKILL.md` diretamente na raiz do ZIP, sem diretório externo envolvendo o conteúdo.
+- Inclui `docs/AGENSI-PUBLICATION.md` com campos editoriais, demo, compatibilidade, permissões, escopos e FAQ.
+- Remove o GIF residual `1795617145006.gif` da raiz e preserva o banner oficial `banner-pipeline-pagamentos-animado.gif`.
+- Alinha o Dockerfile ao requisito Python 3.12+ declarado no projeto.
+- Remove a referência Markdown ao PDF de currículo que não existe no repositório.
+- Mantém API, CDC, conectores, evidências, exemplos, ML, schemas, scripts, SQL, testes e workflows no pacote.
 
 ## Evidências verificadas
-
-- O ZIP de submissão contém 47 arquivos, agrupados em uma única pasta de skill chamada `pipeline-pagamentos-fraude-streaming/`, com `SKILL.md` diretamente na raiz dessa pasta.
-- O ZIP de submissão e o ZIP de referência do repositório possuem os mesmos 46 caminhos de arquivos e conteúdos idênticos.
-- A integridade do arquivo ZIP foi confirmada por leitura integral do arquivo, sem erro de CRC. O pacote foi reconstruído com uma única pasta de skill nomeada, contendo os 47 arquivos e todos os caminhos de referência exigidos.
-- Os arquivos JSON e Avro foram carregados com sucesso como JSON válido.
-- Os scripts `setup.sh` e `teardown.sh` passaram na verificação de sintaxe Bash.
-- Os módulos Python foram compilados com `compileall` sem erro.
-- As suítes `tests/test_api.py` e `ml-fraud-detection/tests/test_fraud_pipeline.py` foram executadas: **14 testes aprovados, 0 falhas**.
-- Foram observados dois avisos de descontinuação relacionados ao uso de `FastAPI.on_event`; não impediram a execução dos testes.
+- ZIP de distribuição: `pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip`.
+- Integridade ZIP: `unzip -t` concluído sem erros de CRC.
+- Estrutura: `SKILL.md` confirmado no nível zero; nenhuma pasta externa de skill envolve os arquivos.
+- Conteúdo: 64 entradas ZIP, incluindo os diretórios e arquivos do projeto.
+- Tamanho do ZIP: 635.684 bytes, abaixo do limite de 50 MB da Agensi.
+- Banner: hash Git blob `605c74f9ffff2f038e81d7f8ab23fa929e9800d6`, idêntico ao objeto original do repositório.
+- GIF residual: ausente do pacote.
+- Referências locais em `SKILL.md`, `README.md` e `README_API.md`: verificadas no workflow de empacotamento.
+- Sintaxe Python: `compileall` concluído sem erros.
+- Sintaxe Bash: `bash -n setup.sh teardown.sh` concluído sem erros; Quality Gate também executou ShellCheck.
+- JSON de conector e evidência: parse válido.
+- Schemas Avro v2 e v3: parse válido com fastavro; campos v2 preservados em v3 e novos campos opcionais com default null.
+- Testes automatizados locais no conteúdo extraído do ZIP: **14 aprovados, 0 falhas**.
+- API Quality Gate: testes da API e smoke test de inferência HTTP com modelo treinado concluídos com sucesso no commit de preparação.
+- Quality Gate e Package Agensi Skill: execuções concluídas com sucesso no commit final de empacotamento.
 
 ## Limites da homologação
+Esta homologação confirma estrutura do pacote, verificações automatizadas, contrato da API e validações estáticas. Não comprova execução operacional ponta a ponta com PostgreSQL, Debezium, Kafka, Schema Registry ou Flink em ambiente cloud do comprador.
 
-Este registro confirma somente as verificações técnicas locais e a integridade estrutural do pacote. Não comprova execução de ponta a ponta com PostgreSQL, Debezium, Kafka, Schema Registry, Flink ou serviço externo de inferência em ambiente de produção.
+O modelo utiliza componentes anonimizados/PCA V1–V28 do benchmark público. Não existe transformador validado no repositório para converter campos convencionais de adquirentes ou processadores para esses componentes. A pontuação não é autorização financeira e não deve, isoladamente, aprovar, bloquear ou liquidar pagamentos.
 
-A aprovação da publicação, a leitura efetiva do ZIP substituído e a homologação comercial permanecem sob responsabilidade da plataforma Agensi. Não declarar a habilidade como aprovada até que o painel da Agensi apresente explicitamente o estado aprovado/ao vivo para a versão submetida.
+A aprovação comercial e a leitura efetiva do upload permanecem sob responsabilidade da Agensi. Não declarar a publicação aprovada até que o painel apresente explicitamente o estado aprovado/ao vivo para a versão 2.0.0.
 
 ## Procedimento de submissão
-
-1. Na edição da publicação, utilizar **Substituir Skill ZIP**.
-2. Selecionar o arquivo ZIP final com `SKILL.md` na raiz e os diretórios do projeto preservados.
-3. Salvar e reenviar a atualização para revisão.
-4. Conferir no painel da Agensi a versão submetida e o resultado da revisão.
-5. Se houver rejeição, preservar integralmente a mensagem de revisão para correção dirigida.
+1. Na edição da publicação, utilizar a opção de substituir o ZIP da skill.
+2. Enviar `pipeline-pagamentos-fraude-streaming-2.0.0-agensi-final.zip`.
+3. Confirmar que o painel reconhece a versão 2.0.0 e os arquivos da skill.
+4. Reenviar para revisão e aguardar o estado oficial da Agensi.
+5. Preservar a mensagem integral da plataforma em caso de nova rejeição para correção dirigida.
 
 ## Resultado
-
-**Verificação técnica do pacote: APROVADA.**  
-**Homologação pela Agensi: PENDENTE DE CONFIRMAÇÃO DA PLATAFORMA.**
+**Homologação técnica do pacote 2.0.0: APROVADA.**  
+**Homologação pela plataforma Agensi: PENDENTE DA DECISÃO DA PLATAFORMA.**
