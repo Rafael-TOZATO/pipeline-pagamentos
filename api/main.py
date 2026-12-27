@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.0.1"
 MODEL_PATH = Path(os.getenv("MODEL_PATH", "artifacts/fraud_model.joblib"))
 FEATURE_COLUMNS = ["Time", *[f"V{i}" for i in range(1, 29)], "Amount_log"]
 

@@ -34,15 +34,13 @@ jobs:
             pyproject.toml pytest.ini setup.sh teardown.sh .env.example .env.api.example
             .github/workflows/quality-gate.yml .github/workflows/api-quality.yml
             .github/workflows/ml-fraud-quality.yml .github/workflows/package-skill.yml
-            banner-pipeline-pagamentos-animado.gif docs/AGENSI-PUBLICATION.md CHANGELOG.md
+            banner-pipeline-pagamentos-animado.gif CHANGELOG.md
           )
           for file in "${required[@]}"; do
             if [[ "$file" == "api/__init__.py" ]]; then test -f "$file"; else test -s "$file"; fi || { echo "Missing required file: $file"; exit 1; }
           done
           test ! -e 1795617145006.gif
           grep -q '^name: pipeline-pagamentos-fraude-streaming$' SKILL.md
-          grep -q '^## Nome da habilidade' docs/AGENSI-PUBLICATION.md
-          grep -q '^## FAQ' docs/AGENSI-PUBLICATION.md
           if git grep -ni 'agensiantidadahkebangsaan' -- ':!.github/workflows/package-skill.yml'; then
             echo "Out-of-context Agensi tag remains"; exit 1
           fi
@@ -93,7 +91,9 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
-          test "$VERSION" = "2.0.0"
+          test "$VERSION" = "2.0.1"
+          grep -q "^version: $VERSION$" SKILL.md
+          ! grep -q "AGENSI-PUBLICATION" CHANGELOG.md
           mkdir -p dist/staging
           git archive --format=tar HEAD | tar -xf - -C dist/staging
           cat > dist/staging/MANIFEST.txt <<EOF
@@ -101,7 +101,8 @@ jobs:
           Version=$VERSION
           Package=Agensi universal SKILL.md ZIP
           Root=SKILL.md at archive level zero; no wrapping directory
-          Includes=API, CDC connectors, Avro schemas, SQL, ML module, scripts, tests, documentation and workflows
+          Includes=API, CDC connectors, Avro schemas, SQL, ML module, scripts, tests, technical documentation and workflows
+          EditorialListing=Enter name, summary, tags, price, demo and FAQ in Agensi listing fields; no editorial form document is packaged
           Credentials=No real credentials included; environment templates contain placeholders only
           Media=Original README banner preserved; duplicate root GIF excluded
           EOF

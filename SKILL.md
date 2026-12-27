@@ -1,5 +1,6 @@
 ---
 name: pipeline-pagamentos-fraude-streaming
+version: 2.0.1
 description: Projete, valide e documente pipelines de pagamentos em tempo real com PostgreSQL CDC, Debezium, Kafka, Avro, Flink SQL e detecção de fraude, incluindo APIs FastAPI seguras e Quality Gates. Use esta skill quando o usuário solicitar arquitetura de pagamentos em streaming, schemas Avro, regras antifraude, consultas Flink SQL, integração CDC, autenticação de APIs ou auditoria técnica e operacional.
 ---
 

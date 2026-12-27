@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 — Agensi release
+## 2.0.1 — Correção de publicação Agensi
 
 - Corrige a versão declarada da API e do pacote para 2.0.0, sem regressão em relação à publicação 1.9.
 - Alinha a imagem Docker ao requisito Python 3.12+ declarado no projeto.
@@ -10,3 +10,4 @@
 - Remove link documental para PDF inexistente e mantém as referências restantes alinhadas aos arquivos versionados.
 - Mantém os módulos API, streaming CDC, ML, schemas, scripts, testes e workflows no pacote.
 - Documenta limitações do benchmark V1–V28 e impede interpretação da pontuação como autorização financeira.
+- Exclui o documento editorial interno e suas referências do pacote distribuído.
